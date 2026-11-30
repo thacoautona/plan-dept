@@ -38,7 +38,7 @@ export function App() {
   const [docs, setDocs] = useState<GovernanceDoc[]>(mockGovernanceDocs);
   const [weeklyReport, setWeeklyReport] = useState<WeeklyReportData>(() => {
     try {
-      const saved = localStorage.getItem('thaco_na_weekly_report_v1');
+      const saved = localStorage.getItem('thaco_na_weekly_report_v2');
       return saved ? JSON.parse(saved) : INITIAL_WEEKLY_REPORT;
     } catch {
       return INITIAL_WEEKLY_REPORT;
@@ -48,7 +48,7 @@ export function App() {
   const handleUpdateWeeklyReport = (updated: WeeklyReportData) => {
     setWeeklyReport(updated);
     try {
-      localStorage.setItem('thaco_na_weekly_report_v1', JSON.stringify(updated));
+      localStorage.setItem('thaco_na_weekly_report_v2', JSON.stringify(updated));
     } catch {
       // ignore
     }
@@ -57,7 +57,7 @@ export function App() {
   const handleResetWeeklyReport = () => {
     setWeeklyReport(INITIAL_WEEKLY_REPORT);
     try {
-      localStorage.removeItem('thaco_na_weekly_report_v1');
+      localStorage.removeItem('thaco_na_weekly_report_v2');
     } catch {
       // ignore
     }

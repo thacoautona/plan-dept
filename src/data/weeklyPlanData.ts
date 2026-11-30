@@ -53,19 +53,19 @@ const emptyVeh = (): VehicleRowMetrics => ({ thPrevMonth: 0, khd: 0, xhdCt: 0, x
 const emptySrv = (): ServiceRowMetrics => ({ thPrevMonth: 0, ct: 0, th: 0, dtTon: 0 });
 
 export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
-  reportTitle: 'Lũy kế thực hiện Tuần — Tháng 11/2026',
-  updatedAt: '27/11/2026',
+  reportTitle: 'Lũy kế thực hiện đến ngày 29/11/2026',
+  updatedAt: '29/11/2026',
   vehicles: [
-    // === XE DU LỊCH (PC) ===
+    // === XE DU LỊCH ===
     {
       id: 'kia',
       name: 'KIA',
       segment: 'PC',
       byShowroom: {
-        san_bay: { thPrevMonth: 59, khd: 45, xhdCt: 61, xhdTh: 10, hdTon: 35 },
-        le_loi: { thPrevMonth: 50, khd: 31, xhdCt: 52, xhdTh: 7, hdTon: 24 },
-        hung_nguyen: { thPrevMonth: 21, khd: 17, xhdCt: 20, xhdTh: 1, hdTon: 16 },
-        dien_chau: { thPrevMonth: 36, khd: 20, xhdCt: 37, xhdTh: 6, hdTon: 14 }
+        san_bay: { thPrevMonth: 59, khd: 71, xhdCt: 61, xhdTh: 25, hdTon: 46 },
+        le_loi: { thPrevMonth: 50, khd: 49, xhdCt: 52, xhdTh: 15, hdTon: 34 },
+        hung_nguyen: { thPrevMonth: 21, khd: 22, xhdCt: 20, xhdTh: 11, hdTon: 11 },
+        dien_chau: { thPrevMonth: 36, khd: 32, xhdCt: 37, xhdTh: 19, hdTon: 13 }
       }
     },
     {
@@ -73,10 +73,10 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       name: 'MAZDA',
       segment: 'PC',
       byShowroom: {
-        san_bay: { thPrevMonth: 44, khd: 31, xhdCt: 50, xhdTh: 9, hdTon: 22 },
-        le_loi: { thPrevMonth: 46, khd: 22, xhdCt: 45, xhdTh: 5, hdTon: 17 },
-        hung_nguyen: { thPrevMonth: 11, khd: 12, xhdCt: 13, xhdTh: 4, hdTon: 8 },
-        dien_chau: { thPrevMonth: 27, khd: 14, xhdCt: 30, xhdTh: 4, hdTon: 10 }
+        san_bay: { thPrevMonth: 44, khd: 46, xhdCt: 50, xhdTh: 18, hdTon: 28 },
+        le_loi: { thPrevMonth: 46, khd: 37, xhdCt: 45, xhdTh: 20, hdTon: 17 },
+        hung_nguyen: { thPrevMonth: 11, khd: 16, xhdCt: 13, xhdTh: 12, hdTon: 4 },
+        dien_chau: { thPrevMonth: 27, khd: 23, xhdCt: 30, xhdTh: 19, hdTon: 4 }
       }
     },
     {
@@ -84,7 +84,7 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       name: 'PEUGEOT',
       segment: 'PC',
       byShowroom: {
-        san_bay: { thPrevMonth: 1, khd: 3, xhdCt: 4, xhdTh: 0, hdTon: 3 },
+        san_bay: { thPrevMonth: 1, khd: 4, xhdCt: 4, xhdTh: 1, hdTon: 2 },
         le_loi: emptyVeh(),
         hung_nguyen: emptyVeh(),
         dien_chau: emptyVeh()
@@ -106,7 +106,7 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       name: 'BMW',
       segment: 'PC',
       byShowroom: {
-        san_bay: { thPrevMonth: 5, khd: 5, xhdCt: 6, xhdTh: 3, hdTon: 2 },
+        san_bay: { thPrevMonth: 5, khd: 5, xhdCt: 6, xhdTh: 5, hdTon: 1 },
         le_loi: emptyVeh(),
         hung_nguyen: emptyVeh(),
         dien_chau: emptyVeh()
@@ -135,16 +135,16 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       }
     },
 
-    // === XE TẢI & BUS (CV) ===
+    // === XE TẢI BUS ===
     {
       id: 'tai_nhe',
       name: 'Tải nhẹ',
       segment: 'CV',
       byShowroom: {
         san_bay: emptyVeh(),
-        le_loi: { thPrevMonth: 8, khd: 2, xhdCt: 11, xhdTh: 1, hdTon: 1 },
-        hung_nguyen: { thPrevMonth: 14, khd: 11, xhdCt: 16, xhdTh: 1, hdTon: 10 },
-        dien_chau: { thPrevMonth: 9, khd: 11, xhdCt: 9, xhdTh: 5, hdTon: 6 }
+        le_loi: { thPrevMonth: 8, khd: 4, xhdCt: 11, xhdTh: 2, hdTon: 2 },
+        hung_nguyen: { thPrevMonth: 14, khd: 13, xhdCt: 16, xhdTh: 7, hdTon: 6 },
+        dien_chau: { thPrevMonth: 9, khd: 14, xhdCt: 9, xhdTh: 10, hdTon: 4 }
       }
     },
     {
@@ -153,9 +153,9 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       segment: 'CV',
       byShowroom: {
         san_bay: emptyVeh(),
-        le_loi: { thPrevMonth: 4, khd: 3, xhdCt: 5, xhdTh: 0, hdTon: 3 },
-        hung_nguyen: { thPrevMonth: 11, khd: 6, xhdCt: 12, xhdTh: 1, hdTon: 5 },
-        dien_chau: { thPrevMonth: 5, khd: 2, xhdCt: 5, xhdTh: 1, hdTon: 1 }
+        le_loi: { thPrevMonth: 4, khd: 3, xhdCt: 5, xhdTh: 1, hdTon: 2 },
+        hung_nguyen: { thPrevMonth: 11, khd: 8, xhdCt: 12, xhdTh: 3, hdTon: 5 },
+        dien_chau: { thPrevMonth: 5, khd: 3, xhdCt: 5, xhdTh: 2, hdTon: 1 }
       }
     },
     {
@@ -164,8 +164,8 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       segment: 'CV',
       byShowroom: {
         san_bay: emptyVeh(),
-        le_loi: { thPrevMonth: 0, khd: 1, xhdCt: 0, xhdTh: 0, hdTon: 1 },
-        hung_nguyen: { thPrevMonth: 3, khd: 0, xhdCt: 3, xhdTh: 0, hdTon: 0 },
+        le_loi: { thPrevMonth: 0, khd: 1, xhdCt: 0, xhdTh: 1, hdTon: 0 },
+        hung_nguyen: { thPrevMonth: 3, khd: 1, xhdCt: 3, xhdTh: 0, hdTon: 1 },
         dien_chau: emptyVeh()
       }
     },
@@ -186,10 +186,10 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       id: 'dvpt_dl',
       name: 'DT DVPT xe DL (tỷ đ)',
       byShowroom: {
-        san_bay: { thPrevMonth: 4.8, ct: 5.2, th: 2.2, dtTon: 0.9 },
-        le_loi: { thPrevMonth: 4.7, ct: 5.1, th: 2.2, dtTon: 0.7 },
-        dien_chau: { thPrevMonth: 2.2, ct: 2.4, th: 1.0, dtTon: 0.2 },
-        hung_nguyen: { thPrevMonth: 0.5, ct: 0.6, th: 0.3, dtTon: 0.0 }
+        san_bay: { thPrevMonth: 4.8, ct: 5.2, th: 3.87, dtTon: 0.55 },
+        le_loi: { thPrevMonth: 4.7, ct: 5.1, th: 3.19, dtTon: 0.9 },
+        dien_chau: { thPrevMonth: 2.2, ct: 2.4, th: 1.68, dtTon: 0.2 },
+        hung_nguyen: { thPrevMonth: 0.5, ct: 0.6, th: 0.42, dtTon: 0.08 }
       }
     },
     {
@@ -197,9 +197,9 @@ export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
       name: 'DT DVPT xe T,B (tỷ đ)',
       byShowroom: {
         san_bay: emptySrv(),
-        le_loi: { thPrevMonth: 0.1, ct: 0.1, th: 0.06, dtTon: 0.01 },
-        dien_chau: { thPrevMonth: 0.1, ct: 0.1, th: 0.06, dtTon: 0.0 },
-        hung_nguyen: { thPrevMonth: 2.0, ct: 2.2, th: 0.8, dtTon: 0.8 }
+        le_loi: { thPrevMonth: 0.1, ct: 0.1, th: 0.097, dtTon: 0.008 },
+        dien_chau: { thPrevMonth: 0.1, ct: 0.1, th: 0.062, dtTon: 0.018 },
+        hung_nguyen: { thPrevMonth: 2.0, ct: 2.2, th: 1.088, dtTon: 0.558 }
       }
     }
   ]

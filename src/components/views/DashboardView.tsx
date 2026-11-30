@@ -231,55 +231,87 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* STRATEGIC ADVISORY SECTION */}
-      <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-50/70 via-white to-amber-50/50 dark:from-[#1E2633] dark:via-[#1E1E1E] dark:to-[#2B2317] border border-blue-100 dark:border-blue-900/40 shadow-xs">
-        <div className="flex items-center justify-between mb-3">
+      {/* GENERAL PERFORMANCE EVALUATION SECTION */}
+      <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-50/70 via-white to-slate-50/60 dark:from-[#1E2633] dark:via-[#1E1E1E] dark:to-[#22252A] border border-blue-100 dark:border-blue-900/40 shadow-xs space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <AppIcon name="strategy_knight" className="w-5 h-5" />
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#004B87] dark:text-blue-300">
-              Trọng tâm Tham mưu Ban Giám Đốc THACO AUTO Nghệ An
+              Đánh giá chung Tình hình Thực hiện ({weeklyReport.reportTitle})
             </h2>
           </div>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#004B87] dark:text-blue-300 font-medium">
-            Tổng hợp theo số liệu tuần
+          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#004B87] dark:text-blue-300 font-medium">
+            Tổng thể các mảng & Showroom
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div className="p-3.5 rounded-xl bg-white/90 dark:bg-[#252525]/90 border border-gray-200/80 dark:border-[#383838] shadow-2xs">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-rose-600 dark:text-rose-400">1. Giải phóng Hợp đồng tồn chưa XHĐ</span>
-              <span className="text-[10px] px-1.5 py-0.2 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded font-mono">
-                {totalPendingOrders} HĐ tồn
-              </span>
-            </div>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-              Toàn Công ty đang có <strong>{pcTotal.hdTon} HĐ tồn Xe Du lịch</strong> và <strong>{cvTotal.hdTon} HĐ tồn Xe Tải Bus</strong>. Cần đôn đốc giải ngân ngân hàng, hoàn thiện hồ sơ giao xe để đẩy nhanh tỷ lệ XHĐ (hiện đạt {pcPct}% Xe Du lịch và {cvPct}% Xe Tải Bus).
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Overall by Business Segment */}
+          <div className="p-4 rounded-xl bg-white/95 dark:bg-[#252525]/95 border border-gray-200/80 dark:border-[#383838] shadow-2xs space-y-2.5">
+            <h3 className="text-xs font-bold text-[#004B87] dark:text-blue-300 uppercase tracking-wide">
+              1. Đánh giá tổng thể các mảng hoạt động
+            </h3>
+            <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#004B87] dark:bg-blue-400 mt-1.5 flex-shrink-0" />
+                <span>
+                  <strong>Xe Du lịch:</strong> Lũy kế đạt <strong>{pcTotal.xhdTh}/{pcTotal.xhdCt} XHĐ ({pcPct}% CT)</strong>, tổng KHĐ đạt <strong>{pcTotal.khd} xe</strong> (vượt tiến độ tháng 10 ở KIA và MAZDA), còn <strong>{pcTotal.hdTon} HĐ tồn</strong> chưa XHĐ. Điểm sáng là BMW đạt 83% CT (5/6 xe) và MAZDA đạt 50% CT.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 flex-shrink-0" />
+                <span>
+                  <strong>Xe Tải Bus:</strong> Lũy kế đạt <strong>{cvTotal.xhdTh}/{cvTotal.xhdCt} XHĐ ({cvPct}% CT)</strong>, KHĐ <strong>{cvTotal.khd} xe</strong>, còn <strong>{cvTotal.hdTon} HĐ tồn</strong>. Mảng Tải nhẹ đạt 53% CT (19/36 xe), Đầu kéo/Tải nặng đạt 33%, còn Bus & Mini Bus chưa phát sinh XHĐ (tồn 5 HĐ).
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-600 mt-1.5 flex-shrink-0" />
+                <span>
+                  <strong>Dịch vụ Phụ tùng:</strong> DT DVPT Xe Du lịch đạt <strong>{dvptDl.th.toFixed(2)}/{dvptDl.ct} tỷ ({dlPct}% CT)</strong>, DT tồn {dvptDl.dtTon.toFixed(2)} tỷ; DT DVPT Xe Tải Bus đạt <strong>{dvptTb.th.toFixed(2)}/{dvptTb.ct} tỷ ({tbPct}% CT)</strong>, DT tồn {dvptTb.dtTon.toFixed(2)} tỷ. Tổng doanh thu tồn chờ xuất hóa đơn là <strong>{totalPendingService} tỷ đ</strong>.
+                </span>
+              </li>
+            </ul>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white/90 dark:bg-[#252525]/90 border border-gray-200/80 dark:border-[#383838] shadow-2xs">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-amber-600 dark:text-amber-400">2. Quyết toán DT DVPT tồn chưa XHĐ</span>
-              <span className="text-[10px] px-1.5 py-0.2 bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 rounded font-mono">
-                {totalPendingService} tỷ tồn
-              </span>
+          {/* Evaluation by Showroom */}
+          <div className="p-4 rounded-xl bg-white/95 dark:bg-[#252525]/95 border border-gray-200/80 dark:border-[#383838] shadow-2xs space-y-2.5">
+            <h3 className="text-xs font-bold text-[#004B87] dark:text-blue-300 uppercase tracking-wide">
+              2. Đánh giá tình hình các Showroom
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              {SHOWROOMS.map((sr) => {
+                const pc = sumVehicleSegment(weeklyReport.vehicles, 'PC', sr.id);
+                const cv = sumVehicleSegment(weeklyReport.vehicles, 'CV', sr.id);
+                const dl = weeklyReport.services[0].byShowroom[sr.id];
+                const tb = weeklyReport.services[1].byShowroom[sr.id];
+                const srPcPct = calcPct(pc.xhdTh, pc.xhdCt);
+                const srCvPct = calcPct(cv.xhdTh, cv.xhdCt);
+                const srDlPct = calcPct(dl.th, dl.ct);
+                return (
+                  <div
+                    key={sr.id}
+                    className="p-2.5 rounded-lg bg-[#F7F6F3] dark:bg-[#2A2A2A] border border-gray-200/80 dark:border-gray-700 space-y-1"
+                  >
+                    <div className="font-bold text-[#111827] dark:text-white flex items-center justify-between">
+                      <span>{sr.shortName}</span>
+                      <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                        Tồn: {pc.hdTon + cv.hdTon} HĐ
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">
+                      <div>• Xe Du lịch: <strong>{pc.xhdTh}/{pc.xhdCt}</strong> ({srPcPct}%)</div>
+                      {cv.xhdCt > 0 && (
+                        <div>• Xe Tải Bus: <strong>{cv.xhdTh}/{cv.xhdCt}</strong> ({srCvPct}%)</div>
+                      )}
+                      <div>
+                        • DVPT DL: <strong>{dl.th}/{dl.ct} tỷ</strong> ({srDlPct}%)
+                        {tb.ct > 0 ? ` • TB: ${tb.th}/${tb.ct} tỷ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-              DT DVPT Du lịch đạt {dvptDl.th.toFixed(2)}/{dvptDl.ct} tỷ ({dlPct}%), Tải Bus đạt {dvptTb.th.toFixed(2)}/{dvptTb.ct} tỷ ({tbPct}%). Tập trung nghiệm thu, xuất hóa đơn phần doanh thu tồn {totalPendingService} tỷ đồng.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-white/90 dark:bg-[#252525]/90 border border-gray-200/80 dark:border-[#383838] shadow-2xs">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">3. Chuẩn hóa Hệ thống & Quy trình</span>
-              <span className="text-[10px] px-1.5 py-0.2 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded font-mono">
-                {docs.length} văn bản
-              </span>
-            </div>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-              Hệ thống đã đồng bộ {docs.length} văn bản Quy trình Quy định (72 VPĐH, 151 nội bộ), 85 vị trí chức danh và kho Cơ sở dữ liệu phục vụ điều hành xuyên suốt các Showroom.
-            </p>
           </div>
         </div>
       </div>
