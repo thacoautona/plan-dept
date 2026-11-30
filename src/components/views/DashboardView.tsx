@@ -95,7 +95,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-[#111827] dark:text-white">
-              Tổng quan Quản trị & Điều hành Kế hoạch
+              Tổng quan
             </h1>
             <p className="text-xs text-[#787774] dark:text-[#9B9A97] mt-0.5 flex items-center gap-2 flex-wrap">
               <Calendar className="w-3.5 h-3.5" /> Kỳ tổng kết: <strong className="text-gray-700 dark:text-gray-300">{weeklyReport.reportTitle}</strong> • Cập nhật: <strong>{weeklyReport.updatedAt}</strong> • Đơn vị: <strong className="text-[#004B87] dark:text-blue-400">THACO AUTO Nghệ An</strong>

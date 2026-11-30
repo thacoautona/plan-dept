@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { AppIcon, AppIconName } from './AppIcon';
 
-export type ActiveTab = 'dashboard' | 'planning' | 'database' | 'governance' | 'org';
+export type ActiveTab = 'orientation2027' | 'dashboard' | 'planning' | 'database' | 'governance' | 'org';
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -36,11 +36,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const allNavItems = [
     {
+      id: 'orientation2027' as ActiveTab,
+      label: 'Định hướng điều hành năm 2027',
+      iconName: 'strategy_knight' as AppIconName,
+      badge: undefined,
+      desc: 'Mục tiêu, 6 Trụ cột & 11 Mảng',
+      adminOnly: false
+    },
+    {
       id: 'dashboard' as ActiveTab,
-      label: 'Tổng quan Điều hành',
+      label: 'Tổng quan',
       iconName: 'presentation_chart' as AppIconName,
       badge: undefined,
-      desc: 'Báo cáo tóm tắt & Tham mưu',
+      desc: 'Báo cáo tóm tắt & Đánh giá',
       adminOnly: false
     },
     {

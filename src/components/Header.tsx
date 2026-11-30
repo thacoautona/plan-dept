@@ -29,8 +29,10 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const getTabTitle = () => {
     switch (activeTab) {
+      case 'orientation2027':
+        return 'Định hướng điều hành năm 2027';
       case 'dashboard':
-        return 'Tổng quan Điều hành & Báo cáo Tham mưu';
+        return 'Tổng quan';
       case 'planning':
         return 'Quản trị Kế hoạch & Tiến độ Mục tiêu';
       case 'database':

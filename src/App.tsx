@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Sidebar, ActiveTab } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/views/DashboardView';
+import { Orientation2027View } from './components/views/Orientation2027View';
 import { PlanningView } from './components/views/PlanningView';
 import { DatabaseView } from './components/views/DatabaseView';
 import { GovernanceView } from './components/views/GovernanceView';
@@ -73,7 +74,7 @@ export function App() {
     }
   });
   const isAdmin = isAdminUser(authUser);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('orientation2027');
   const [isAuthPreview, setIsAuthPreview] = useState(false);
   const [isAdminSecretOpen, setIsAdminSecretOpen] = useState(false);
 
@@ -257,6 +258,8 @@ Người lập: Trợ lý Kế hoạch | Ngày xuất: ${new Date().toLocaleDate
 
         {/* Dynamic Content Views with Notion-style inner padding & max-width */}
         <main className="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-12 py-4 max-w-7xl mx-auto w-full">
+          {activeTab === 'orientation2027' && <Orientation2027View />}
+
           {activeTab === 'dashboard' && (
             <DashboardView
               weeklyReport={weeklyReport}
