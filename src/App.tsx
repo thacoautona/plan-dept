@@ -227,32 +227,32 @@ Người lập: Trợ lý Kế hoạch | Ngày xuất: ${new Date().toLocaleDate
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#FBFBFA] dark:bg-[#191919] text-[#37352F] dark:text-[#E3E2E0]">
-      {/* Sidebar Navigation */}
-      <Sidebar
+    <div className="flex flex-col h-screen w-full overflow-hidden bg-[#FBFBFA] dark:bg-[#191919] text-[#37352F] dark:text-[#E3E2E0]">
+      {/* Full-width THACO Blue Header Bar */}
+      <Header
         activeTab={activeTab}
-        setActiveTab={handleSelectTab}
-        isCollapsed={isSidebarCollapsed}
-        setIsCollapsed={setIsSidebarCollapsed}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        isAdmin={isAdmin}
-        stats={{
-          plansCount: decPlan.vehicles.length + decPlan.services.length,
-          docsCount: docs.length
-        }}
+        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenCreateModal={() => setIsCreateModalOpen(true)}
+        onExportReport={handleExportReport}
+        authUser={authUser}
+        onOpenAuthPreview={() => setIsAuthPreview(true)}
       />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        {/* Header Bar */}
-        <Header
+      {/* Body: Sidebar + Main Content */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Sidebar Navigation */}
+        <Sidebar
           activeTab={activeTab}
-          onOpenSearch={() => setIsSearchOpen(true)}
-          onOpenCreateModal={() => setIsCreateModalOpen(true)}
-          onExportReport={handleExportReport}
-          authUser={authUser}
-          onOpenAuthPreview={() => setIsAuthPreview(true)}
+          setActiveTab={handleSelectTab}
+          isCollapsed={isSidebarCollapsed}
+          setIsCollapsed={setIsSidebarCollapsed}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          isAdmin={isAdmin}
+          stats={{
+            plansCount: decPlan.vehicles.length + decPlan.services.length,
+            docsCount: docs.length
+          }}
         />
 
         {/* Dynamic Content Views with Notion-style inner padding & max-width */}

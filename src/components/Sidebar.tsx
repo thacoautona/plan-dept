@@ -3,8 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Sun,
-  Moon,
-  ShieldCheck
+  Moon
 } from 'lucide-react';
 import { AppIcon, AppIconName } from './AppIcon';
 
@@ -89,43 +88,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative flex flex-col h-screen border-r transition-all duration-300 ease-in-out select-none
+      className={`relative flex flex-col h-full border-r transition-all duration-300 ease-in-out select-none
         ${isCollapsed ? 'w-16' : 'w-72'}
         bg-[#F7F6F3] dark:bg-[#202020] border-[#E9E9E7] dark:border-[#2F2F2F] text-[#37352F] dark:text-[#E3E2E0]`}
     >
-      {/* Top Workspace Identity */}
-      <div className="flex items-center justify-between p-3 border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
-        {!isCollapsed ? (
-          <div className="flex items-center space-x-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center bg-white/90 dark:bg-[#2A2A2A] shadow-xs border border-gray-200 dark:border-gray-700 p-0.5">
-              <img
-                src="./increase.png"
-                alt="THACO AUTO Nghệ An"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="truncate">
-              <h1 className="font-semibold text-sm leading-tight text-[#111827] dark:text-white truncate">
-                THACO AUTO Nghệ An
-              </h1>
-              <span className="text-[11px] text-[#787774] dark:text-[#9B9A97] flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-emerald-600" /> Nghiệp vụ Kế hoạch
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="mx-auto w-8 h-8 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center bg-white/90 dark:bg-[#2A2A2A] shadow-xs border border-gray-200 dark:border-gray-700 p-0.5">
-            <img
-              src="./increase.png"
-              alt="THACO AUTO Nghệ An"
-              className="w-full h-full object-contain"
-            />
-          </div>
+      {/* Top Collapse Bar */}
+      <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
+        {!isCollapsed && (
+          <span className="text-[10px] font-semibold tracking-wider text-[#9B9A97] uppercase">
+            Không gian làm việc
+          </span>
         )}
-
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="p-1.5 rounded hover:bg-[#EAEAEA] dark:hover:bg-[#2C2C2C] text-[#787774] dark:text-[#9B9A97] transition-colors"
+          className={`p-1.5 rounded hover:bg-[#EAEAEA] dark:hover:bg-[#2C2C2C] text-[#787774] dark:text-[#9B9A97] transition-colors ${
+            isCollapsed ? 'mx-auto' : ''
+          }`}
           title={isCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
         >
           {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -135,11 +113,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Navigation Sections */}
       <div className="flex-1 overflow-y-auto px-2 py-3 space-y-6">
         <div>
-          {!isCollapsed && (
-            <p className="px-2 pb-1.5 text-[10px] font-semibold tracking-wider text-[#9B9A97] uppercase">
-              Không gian làm việc
-            </p>
-          )}
           <nav className="space-y-1">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;

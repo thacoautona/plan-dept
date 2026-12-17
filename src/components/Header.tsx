@@ -4,10 +4,10 @@ import {
   Plus,
   Download,
   ChevronRight,
-  LogIn
+  LogIn,
+  ShieldCheck
 } from 'lucide-react';
 import { ActiveTab } from './Sidebar';
-import { AppIcon } from './AppIcon';
 import { AuthUser } from '../config/authConfig';
 
 interface HeaderProps {
@@ -47,28 +47,44 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between px-6 py-3 bg-[#FBFBFA]/90 dark:bg-[#191919]/90 backdrop-blur-md border-b border-[#E9E9E7] dark:border-[#2F2F2F]">
-      {/* Breadcrumb Navigation */}
-      <div className="flex items-center space-x-2 text-xs text-[#787774] dark:text-[#9B9A97]">
-        <span className="flex items-center gap-1.5 font-medium hover:text-[#37352F] dark:hover:text-white cursor-pointer transition-colors">
-          <AppIcon name="strategy_knight" className="w-4 h-4" /> THACO AUTO Nghệ An
-        </span>
-        <ChevronRight className="w-3.5 h-3.5 text-[#B0B0AE] dark:text-[#555]" />
-        <span className="font-semibold text-[#37352F] dark:text-[#E3E2E0] truncate max-w-[280px] md:max-w-md">
+    <header className="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 py-2.5 bg-[#004B87] dark:bg-[#0C2744] text-white border-b border-[#003A69] dark:border-[#1B3A5C] shadow-sm">
+      {/* Left Brand Identity & Breadcrumb */}
+      <div className="flex items-center space-x-3 min-w-0">
+        <div className="flex items-center space-x-2.5 flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center p-1 shadow-xs">
+            <img
+              src="./increase.png"
+              alt="THACO AUTO Nghệ An"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div className="leading-tight">
+            <div className="font-bold text-sm tracking-wide text-white">
+              THACO AUTO NGHỆ AN
+            </div>
+            <div className="text-[10px] text-blue-100/90 flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3 text-emerald-300" />
+              <span>Nghiệp vụ Kế hoạch</span>
+            </div>
+          </div>
+        </div>
+
+        <ChevronRight className="w-4 h-4 text-blue-200/70 hidden md:block flex-shrink-0" />
+        <span className="hidden md:inline-block font-semibold text-xs text-white/95 truncate max-w-[260px] lg:max-w-md">
           {getTabTitle()}
         </span>
       </div>
 
-      {/* Action Bar */}
-      <div className="flex items-center space-x-2.5">
+      {/* Right Action Bar */}
+      <div className="flex items-center space-x-2">
         {/* Search Bar / Quick Command Trigger */}
         <button
           onClick={onOpenSearch}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs bg-[#EFEFEF] dark:bg-[#252525] text-[#787774] dark:text-[#9B9A97] hover:bg-[#E5E5E5] dark:hover:bg-[#2D2D2D] hover:text-[#37352F] dark:hover:text-white transition-all border border-[#E0E0DE] dark:border-[#333]"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs bg-white/15 hover:bg-white/25 text-white transition-all border border-white/20"
         >
-          <Search className="w-3.5 h-3.5" />
+          <Search className="w-3.5 h-3.5 text-white" />
           <span className="hidden sm:inline">Tìm kiếm nhanh...</span>
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#1C1C1C] rounded border border-gray-300 dark:border-gray-700 shadow-2xs">
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white/20 text-white rounded border border-white/30">
             Ctrl K
           </kbd>
         </button>
@@ -76,8 +92,8 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Export Data */}
         <button
           onClick={onExportReport}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#444] dark:text-[#DDD] hover:bg-[#EAEAEA] dark:hover:bg-[#2A2A2A] transition-colors border border-transparent hover:border-[#DDD] dark:hover:border-[#383838]"
-          title="Xuất báo cáo tổng hợp dạng Markdown/JSON"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/95 hover:text-white hover:bg-white/15 transition-colors border border-transparent hover:border-white/20"
+          title="Xuất báo cáo tổng hợp"
         >
           <Download className="w-3.5 h-3.5" />
           <span className="hidden md:inline">Xuất báo cáo</span>
@@ -87,10 +103,10 @@ export const Header: React.FC<HeaderProps> = ({
         {onOpenAuthPreview && (
           <button
             onClick={onOpenAuthPreview}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[#444] dark:text-[#DDD] hover:bg-[#EAEAEA] dark:hover:bg-[#2A2A2A] transition-colors border border-[#E0E0DE] dark:border-[#383838]"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/15 hover:bg-white/25 text-white transition-colors border border-white/25"
             title="Đăng nhập hệ thống"
           >
-            <LogIn className="w-3.5 h-3.5 text-[#004B87] dark:text-blue-400" />
+            <LogIn className="w-3.5 h-3.5 text-white" />
             <span className="hidden lg:inline">
               {authUser ? authUser.name : 'Đăng nhập'}
             </span>
@@ -100,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Primary Action Button */}
         <button
           onClick={onOpenCreateModal}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-white bg-[#004B87] hover:bg-[#003A69] dark:bg-blue-600 dark:hover:bg-blue-500 shadow-xs transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#004B87] bg-white hover:bg-blue-50 shadow-xs transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Thêm mục mới</span>
