@@ -201,7 +201,31 @@ export const SYSTEM_DATABASE_FILES: DatabaseFileItem[] = [
     isSystemFile: true
   },
 
-  // Hồ sơ pháp lý -> Đăng ký kinh doanh (2 PDF)
+  // Hồ sơ pháp lý -> Đăng ký kinh doanh (4 PDF)
+  {
+    id: 'sys-dkkd-dc-4',
+    folderId: 'ho-so-phap-ly',
+    subFolderId: 'dang-ky-kinh-doanh',
+    name: 'Giấy Đăng ký kinh doanh Showroom Diễn Châu — Lần thứ 4',
+    description: 'Giấy chứng nhận đăng ký hoạt động Địa điểm kinh doanh / Chi nhánh Diễn Châu (thay đổi lần thứ 4, ngày 10/12/2026).',
+    format: 'pdf',
+    size: '1.87 MB',
+    updatedAt: '10/12/2026',
+    downloadUrl: './files/ho-so-phap-ly/dkkd-dien-chau-lan-4.pdf',
+    isSystemFile: true
+  },
+  {
+    id: 'sys-dkkd-hn-4',
+    folderId: 'ho-so-phap-ly',
+    subFolderId: 'dang-ky-kinh-doanh',
+    name: 'Giấy Đăng ký kinh doanh Showroom Hưng Nguyên — Lần thứ 4',
+    description: 'Giấy chứng nhận đăng ký hoạt động Địa điểm kinh doanh / Chi nhánh Hưng Nguyên (thay đổi lần thứ 4, ngày 27/10/2026).',
+    format: 'pdf',
+    size: '1.87 MB',
+    updatedAt: '27/10/2026',
+    downloadUrl: './files/ho-so-phap-ly/dkkd-hung-nguyen-lan-4.pdf',
+    isSystemFile: true
+  },
   {
     id: 'sys-dkkd-thna-11',
     folderId: 'ho-so-phap-ly',
