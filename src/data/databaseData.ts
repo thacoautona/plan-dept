@@ -138,6 +138,18 @@ export const DATABASE_FOLDERS: DatabaseFolder[] = [
 export const SYSTEM_DATABASE_FILES: DatabaseFileItem[] = [
   // Hệ thống báo cáo -> VPĐH & Miền -> Năm 2026 -> Tháng 12 -> 261121 - Quản trị Quý 1 năm 2027
   {
+    id: 'sys-bc-q1-2027-na-v1',
+    folderId: 'he-thong-bao-cao',
+    subFolderId: '261121-quan-tri-q1-2027',
+    name: 'Báo cáo KH KD & QTHĐ Quý I/2027 — THACO AUTO Nghệ An (V1)',
+    description: 'Báo cáo tổng hợp Kế hoạch Kinh doanh và Quản trị hoạt động Quý I năm 2027 toàn Công ty THACO AUTO Nghệ An (bản PDF xem online).',
+    format: 'pdf',
+    size: '9.07 MB',
+    updatedAt: '17/12/2026',
+    downloadUrl: './files/bao-cao/2026-t12-qt-q1-2027/bc-kh-kd-qthd-q1-2027-thaco-auto-na-v1.pdf',
+    isSystemFile: true
+  },
+  {
     id: 'sys-bc-q1-2027-dc',
     folderId: 'he-thong-bao-cao',
     subFolderId: '261121-quan-tri-q1-2027',
