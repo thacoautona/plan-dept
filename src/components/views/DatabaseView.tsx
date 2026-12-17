@@ -15,9 +15,7 @@ import {
   X,
   Upload,
   Lock,
-  Eye,
-  ChevronRight,
-  ChevronDown
+  Eye
 } from 'lucide-react';
 import {
   DATABASE_FOLDERS,
@@ -97,10 +95,7 @@ function collectDescendantIds(node: AnyFolder): string[] {
 }
 
 export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
-  const [selectedId, setSelectedId] = useState<string>('261121-quan-tri-q1-2027');
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(
-    () => new Set(['he-thong-bao-cao', 'vpdh-mien', 'vpdh-mien-2026', 'vpdh-mien-2026-t12'])
-  );
+  const [selectedId, setSelectedId] = useState<string>('he-thong-bao-cao');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [userFiles, setUserFiles] = useState<DatabaseFileItem[]>(() => {
     try {
@@ -135,28 +130,12 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
     return findNodeAndPath(DATABASE_FOLDERS, selectedId) || [DATABASE_FOLDERS[0]];
   }, [selectedId]);
 
+  const activePathIds = useMemo(() => new Set(activePath.map((n) => n.id)), [activePath]);
   const rootFolder = activePath[0];
   const currentNode = activePath[activePath.length - 1];
 
   const selectFolder = (node: AnyFolder) => {
     setSelectedId(node.id);
-    if (node.subFolders && node.subFolders.length > 0) {
-      setExpandedIds((prev) => {
-        const next = new Set(prev);
-        next.add(node.id);
-        return next;
-      });
-    }
-  };
-
-  const toggleExpand = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
   };
 
   const getNodeFileCount = (node: AnyFolder): number => {
@@ -240,69 +219,75 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
     setUserFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
-  const renderTree = (nodes: AnyFolder[], depth = 0) => {
-    return nodes.map((node) => {
-      const hasChildren = Boolean(node.subFolders && node.subFolders.length > 0);
-      const isExpanded = expandedIds.has(node.id);
-      const isSelected = selectedId === node.id;
-      const count = getNodeFileCount(node);
+  const renderSubTree = (subFolders: DatabaseSubFolder[]) => {
+    return (
+      <div className="ml-5 pl-3 border-l-2 border-blue-100 dark:border-blue-900/50 space-y-1 py-1">
+        {subFolders.map((sub) => {
+          const isSelected = selectedId === sub.id;
+          const isInPath = activePathIds.has(sub.id);
+          const subCount = getNodeFileCount(sub);
 
-      return (
-        <div key={node.id} className="space-y-0.5">
-          <div
-            onClick={() => selectFolder(node)}
-            style={{ paddingLeft: `${depth * 12 + 8}px` }}
-            className={`w-full flex items-center justify-between pr-2.5 py-1.5 rounded-xl text-xs cursor-pointer transition-all ${
-              isSelected
-                ? 'bg-[#004B87] text-white font-semibold'
-                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#282828]'
-            }`}
-          >
-            <div className="flex items-center gap-1.5 min-w-0">
-              {hasChildren ? (
-                <button
-                  type="button"
-                  onClick={(e) => toggleExpand(node.id, e)}
-                  className={`p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 flex-shrink-0`}
-                >
-                  {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              ) : (
-                <span className="w-4 flex-shrink-0" />
-              )}
-
-              {isSelected || (hasChildren && isExpanded) ? (
-                <FolderOpen
-                  className={`w-3.5 h-3.5 flex-shrink-0 ${
-                    isSelected ? 'text-amber-300' : 'text-[#004B87] dark:text-blue-400'
-                  }`}
-                />
-              ) : (
-                <Folder className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-              )}
-              <span className="truncate">{node.name}</span>
-            </div>
-
-            {count > 0 && (
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full flex-shrink-0 ml-1 ${
+          return (
+            <div key={sub.id} className="space-y-1">
+              <button
+                onClick={() => selectFolder(sub)}
+                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors ${
                   isSelected
-                    ? 'bg-white/20 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
+                    ? 'bg-[#004B87] text-white font-semibold'
+                    : isInPath
+                    ? 'bg-blue-50/70 dark:bg-blue-950/30 text-[#004B87] dark:text-blue-300 font-semibold'
+                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#2A2A2A]'
                 }`}
               >
-                {count}
-              </span>
-            )}
-          </div>
+                <span className="truncate">{sub.name}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full flex-shrink-0 ml-1 ${
+                    isSelected
+                      ? 'bg-white/20 text-white'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
+                  }`}
+                >
+                  {subCount}
+                </span>
+              </button>
 
-          {hasChildren && isExpanded && node.subFolders && (
-            <div className="space-y-0.5">{renderTree(node.subFolders, depth + 1)}</div>
-          )}
+              {isInPath && sub.subFolders && sub.subFolders.length > 0 && renderSubTree(sub.subFolders)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderTree = (nodes: DatabaseFolder[]) => {
+    return nodes.map((folder) => {
+      const isInPath = activePathIds.has(folder.id);
+      const count = getNodeFileCount(folder);
+
+      return (
+        <div key={folder.id} className="space-y-1">
+          <button
+            onClick={() => selectFolder(folder)}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+              isInPath
+                ? 'bg-blue-50 dark:bg-blue-950/40 text-[#004B87] dark:text-blue-300 border border-blue-200 dark:border-blue-800/60'
+                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#282828] border border-transparent'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              {isInPath ? (
+                <FolderOpen className="w-4 h-4 text-[#004B87] dark:text-blue-400 flex-shrink-0" />
+              ) : (
+                <Folder className="w-4 h-4 text-amber-500 flex-shrink-0" />
+              )}
+              <span className="truncate">{folder.name}</span>
+            </div>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 flex-shrink-0 ml-1">
+              {count}
+            </span>
+          </button>
+
+          {isInPath && folder.subFolders && folder.subFolders.length > 0 && renderSubTree(folder.subFolders)}
         </div>
       );
     });
