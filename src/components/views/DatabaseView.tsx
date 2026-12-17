@@ -15,12 +15,16 @@ import {
   X,
   Upload,
   Lock,
-  Eye
+  Eye,
+  ChevronRight,
+  ChevronDown
 } from 'lucide-react';
 import {
   DATABASE_FOLDERS,
   SYSTEM_DATABASE_FILES,
   DatabaseFileItem,
+  DatabaseSubFolder,
+  DatabaseFolder,
   DbFileFormat
 } from '../../data/databaseData';
 import { AppIcon } from '../AppIcon';
@@ -64,9 +68,39 @@ const FORMAT_META: Record<DbFileFormat, { label: string; color: string; icon: Re
   }
 };
 
+type AnyFolder = DatabaseFolder | DatabaseSubFolder;
+
+function findNodeAndPath(
+  nodes: AnyFolder[],
+  targetId: string,
+  trail: AnyFolder[] = []
+): AnyFolder[] | null {
+  for (const node of nodes) {
+    const nextTrail = [...trail, node];
+    if (node.id === targetId) return nextTrail;
+    if (node.subFolders) {
+      const found = findNodeAndPath(node.subFolders, targetId, nextTrail);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function collectDescendantIds(node: AnyFolder): string[] {
+  const ids = [node.id];
+  if (node.subFolders) {
+    for (const child of node.subFolders) {
+      ids.push(...collectDescendantIds(child));
+    }
+  }
+  return ids;
+}
+
 export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
-  const [selectedFolderId, setSelectedFolderId] = useState<string>('he-thong-bao-cao');
-  const [selectedSubFolderId, setSelectedSubFolderId] = useState<string>('vpdh-mien');
+  const [selectedId, setSelectedId] = useState<string>('261121-quan-tri-q1-2027');
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(
+    () => new Set(['he-thong-bao-cao', 'vpdh-mien', 'vpdh-mien-2026', 'vpdh-mien-2026-t12'])
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [userFiles, setUserFiles] = useState<DatabaseFileItem[]>(() => {
     try {
@@ -97,40 +131,55 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
     }
   }, [userFiles]);
 
-  const currentFolder = useMemo(
-    () => DATABASE_FOLDERS.find((f) => f.id === selectedFolderId) || DATABASE_FOLDERS[0],
-    [selectedFolderId]
-  );
+  const activePath = useMemo(() => {
+    return findNodeAndPath(DATABASE_FOLDERS, selectedId) || [DATABASE_FOLDERS[0]];
+  }, [selectedId]);
 
-  const currentSubFolder = useMemo(() => {
-    if (!currentFolder.subFolders) return undefined;
-    return (
-      currentFolder.subFolders.find((sf) => sf.id === selectedSubFolderId) ||
-      currentFolder.subFolders[0]
-    );
-  }, [currentFolder, selectedSubFolderId]);
+  const rootFolder = activePath[0];
+  const currentNode = activePath[activePath.length - 1];
+
+  const selectFolder = (node: AnyFolder) => {
+    setSelectedId(node.id);
+    if (node.subFolders && node.subFolders.length > 0) {
+      setExpandedIds((prev) => {
+        const next = new Set(prev);
+        next.add(node.id);
+        return next;
+      });
+    }
+  };
+
+  const toggleExpand = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const getNodeFileCount = (node: AnyFolder): number => {
+    const ids = new Set(collectDescendantIds(node));
+    return files.filter((f) =>
+      f.subFolderId ? ids.has(f.subFolderId) : ids.has(f.folderId)
+    ).length;
+  };
 
   const filteredFiles = useMemo(() => {
+    const ids = new Set(collectDescendantIds(currentNode));
     return files.filter((item) => {
-      const matchFolder = item.folderId === currentFolder.id;
-      const matchSub = currentFolder.subFolders
-        ? item.subFolderId === currentSubFolder?.id
-        : true;
+      const matchFolder = item.subFolderId
+        ? ids.has(item.subFolderId)
+        : ids.has(item.folderId);
       const q = searchQuery.trim().toLowerCase();
       const matchSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q);
-      return matchFolder && matchSub && matchSearch;
+      return matchFolder && matchSearch;
     });
-  }, [files, currentFolder, currentSubFolder, searchQuery]);
-
-  const getFolderCount = (folderId: string, subFolderId?: string) =>
-    files.filter((f) =>
-      subFolderId
-        ? f.folderId === folderId && f.subFolderId === subFolderId
-        : f.folderId === folderId
-    ).length;
+  }, [files, currentNode, searchQuery]);
 
   const handleFileAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -167,8 +216,8 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
 
     const item: DatabaseFileItem = {
       id: `db-${Date.now()}`,
-      folderId: currentFolder.id,
-      subFolderId: currentFolder.subFolders ? currentSubFolder?.id : undefined,
+      folderId: rootFolder.id,
+      subFolderId: currentNode.id !== rootFolder.id ? currentNode.id : undefined,
       name: newName.trim(),
       description: newDesc.trim() || 'Tài liệu lưu trữ trên hệ thống Cơ sở dữ liệu.',
       format: newFormat,
@@ -191,6 +240,74 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
     setUserFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
+  const renderTree = (nodes: AnyFolder[], depth = 0) => {
+    return nodes.map((node) => {
+      const hasChildren = Boolean(node.subFolders && node.subFolders.length > 0);
+      const isExpanded = expandedIds.has(node.id);
+      const isSelected = selectedId === node.id;
+      const count = getNodeFileCount(node);
+
+      return (
+        <div key={node.id} className="space-y-0.5">
+          <div
+            onClick={() => selectFolder(node)}
+            style={{ paddingLeft: `${depth * 12 + 8}px` }}
+            className={`w-full flex items-center justify-between pr-2.5 py-1.5 rounded-xl text-xs cursor-pointer transition-all ${
+              isSelected
+                ? 'bg-[#004B87] text-white font-semibold'
+                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#282828]'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 min-w-0">
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={(e) => toggleExpand(node.id, e)}
+                  className={`p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 flex-shrink-0`}
+                >
+                  {isExpanded ? (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              ) : (
+                <span className="w-4 flex-shrink-0" />
+              )}
+
+              {isSelected || (hasChildren && isExpanded) ? (
+                <FolderOpen
+                  className={`w-3.5 h-3.5 flex-shrink-0 ${
+                    isSelected ? 'text-amber-300' : 'text-[#004B87] dark:text-blue-400'
+                  }`}
+                />
+              ) : (
+                <Folder className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+              )}
+              <span className="truncate">{node.name}</span>
+            </div>
+
+            {count > 0 && (
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full flex-shrink-0 ml-1 ${
+                  isSelected
+                    ? 'bg-white/20 text-white'
+                    : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
+                }`}
+              >
+                {count}
+              </span>
+            )}
+          </div>
+
+          {hasChildren && isExpanded && node.subFolders && (
+            <div className="space-y-0.5">{renderTree(node.subFolders, depth + 1)}</div>
+          )}
+        </div>
+      );
+    });
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
       {/* Page Header */}
@@ -204,7 +321,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
               Cơ sở dữ liệu
             </h1>
             <p className="text-xs text-[#787774] dark:text-[#9B9A97] mt-0.5">
-              Kho lưu trữ tập trung các báo cáo, tài liệu hướng dẫn, biên bản chỉ đạo và layout vận hành để tra cứu & tải xuống.
+              Kho lưu trữ tập trung hệ thống báo cáo (2026–2027), tài liệu hướng dẫn, hồ sơ pháp lý và layout vận hành.
             </p>
           </div>
         </div>
@@ -228,102 +345,39 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
       {/* Main Split Layout: Folder Tree (Left) + File List (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Folder Tree */}
-        <div className="lg:col-span-4 space-y-2 bg-white dark:bg-[#202020] p-3.5 rounded-2xl border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs">
+        <div className="lg:col-span-4 space-y-2 bg-white dark:bg-[#202020] p-3.5 rounded-2xl border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs max-h-[75vh] overflow-y-auto">
           <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">
             Danh mục Thư mục
           </p>
-
-          <div className="space-y-1">
-            {DATABASE_FOLDERS.map((folder) => {
-              const isSelected = selectedFolderId === folder.id;
-              const count = getFolderCount(folder.id);
-
-              return (
-                <div key={folder.id} className="space-y-1">
-                  <button
-                    onClick={() => {
-                      setSelectedFolderId(folder.id);
-                      if (folder.subFolders && folder.subFolders.length > 0) {
-                        setSelectedSubFolderId(folder.subFolders[0].id);
-                      }
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                      isSelected
-                        ? 'bg-blue-50 dark:bg-blue-950/40 text-[#004B87] dark:text-blue-300 border border-blue-200 dark:border-blue-800/60'
-                        : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#282828] border border-transparent'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 truncate">
-                      {isSelected ? (
-                        <FolderOpen className="w-4 h-4 text-[#004B87] dark:text-blue-400 flex-shrink-0" />
-                      ) : (
-                        <Folder className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                      )}
-                      <span className="truncate">{folder.name}</span>
-                    </div>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500">
-                      {count}
-                    </span>
-                  </button>
-
-                  {/* Sub-folders for Hệ thống báo cáo */}
-                  {isSelected && folder.subFolders && (
-                    <div className="ml-5 pl-3 border-l-2 border-blue-100 dark:border-blue-900/50 space-y-1 py-1">
-                      {folder.subFolders.map((sub) => {
-                        const isSubSelected = currentSubFolder?.id === sub.id;
-                        const subCount = getFolderCount(folder.id, sub.id);
-                        return (
-                          <button
-                            key={sub.id}
-                            onClick={() => setSelectedSubFolderId(sub.id)}
-                            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors ${
-                              isSubSelected
-                                ? 'bg-[#004B87] text-white font-semibold'
-                                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#2A2A2A]'
-                            }`}
-                          >
-                            <span className="truncate">{sub.name}</span>
-                            <span
-                              className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                                isSubSelected
-                                  ? 'bg-white/20 text-white'
-                                  : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
-                              }`}
-                            >
-                              {subCount}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <div className="space-y-1">{renderTree(DATABASE_FOLDERS)}</div>
         </div>
 
         {/* Right File Explorer */}
         <div className="lg:col-span-8 space-y-4">
-          {/* Active Folder Header & Search */}
+          {/* Active Folder Breadcrumb & Search */}
           <div className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-1.5 text-xs text-[#004B87] dark:text-blue-400 font-semibold">
-                  <span>{currentFolder.name}</span>
-                  {currentSubFolder && (
-                    <>
-                      <span>/</span>
-                      <span>{currentSubFolder.name}</span>
-                    </>
-                  )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-1 text-xs text-[#004B87] dark:text-blue-400 font-semibold flex-wrap">
+                  {activePath.map((node, idx) => (
+                    <React.Fragment key={node.id}>
+                      {idx > 0 && <span className="text-gray-400">/</span>}
+                      <button
+                        type="button"
+                        onClick={() => selectFolder(node)}
+                        className="hover:underline truncate"
+                      >
+                        {node.name}
+                      </button>
+                    </React.Fragment>
+                  ))}
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                  {currentSubFolder ? currentSubFolder.description : currentFolder.description}
+                  {currentNode.description}
                 </p>
               </div>
 
-              <div className="relative min-w-[210px]">
+              <div className="relative min-w-[200px]">
                 <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -334,12 +388,40 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
                 />
               </div>
             </div>
+
+            {/* Child Folder Quick Grid (if currentNode has subFolders) */}
+            {currentNode.subFolders && currentNode.subFolders.length > 0 && (
+              <div className="pt-2 border-t border-gray-100 dark:border-gray-800 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {currentNode.subFolders.map((sub) => {
+                  const subCount = getNodeFileCount(sub);
+                  return (
+                    <button
+                      key={sub.id}
+                      onClick={() => selectFolder(sub)}
+                      className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F7F6F3] dark:bg-[#282828] hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-gray-200/80 dark:border-gray-700 text-left transition-colors"
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Folder className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                        <span className="text-[11px] font-semibold text-gray-700 dark:text-gray-200 truncate">
+                          {sub.name}
+                        </span>
+                      </div>
+                      {subCount > 0 && (
+                        <span className="text-[10px] px-1.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#004B87] dark:text-blue-300 font-semibold">
+                          {subCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* File List */}
           <div className="bg-white dark:bg-[#202020] rounded-2xl border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs overflow-hidden">
             {filteredFiles.length === 0 ? (
-              <div className="py-14 px-6 text-center space-y-3">
+              <div className="py-12 px-6 text-center space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-[#2A2A2A] flex items-center justify-center mx-auto">
                   <FolderOpen className="w-6 h-6 text-gray-400" />
                 </div>
@@ -353,14 +435,6 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
                       : 'Hiện chưa có tệp nào được Quản trị viên tải lên trong thư mục này.'}
                   </p>
                 </div>
-                {isAdmin && (
-                  <button
-                    onClick={() => setIsAddModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-[#004B87] dark:text-blue-300 hover:bg-blue-100 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Tải lên tài liệu vào đây
-                  </button>
-                )}
               </div>
             ) : (
               <div className="divide-y divide-[#E9E9E7] dark:divide-[#2F2F2F]">
@@ -436,8 +510,8 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
           <div className="w-full max-w-md bg-white dark:bg-[#202020] rounded-2xl border border-gray-200 dark:border-[#333] shadow-2xl p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#111827] dark:text-white">
-                Thêm tài liệu vào: {currentSubFolder ? `${currentFolder.name} / ${currentSubFolder.name}` : currentFolder.name}
+              <h3 className="text-sm font-bold text-[#111827] dark:text-white truncate">
+                Thêm tài liệu vào: {currentNode.name}
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
@@ -448,7 +522,6 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ isAdmin }) => {
             </div>
 
             <form onSubmit={handleAddFile} className="space-y-3 text-xs">
-              {/* Mode Switcher: Attach File vs Paste Link */}
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F7F6F3] dark:bg-[#2A2A2A] border border-gray-200 dark:border-gray-700">
                 <button
                   type="button"

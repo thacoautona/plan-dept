@@ -17,6 +17,7 @@ export interface DatabaseSubFolder {
   id: string;
   name: string;
   description: string;
+  subFolders?: DatabaseSubFolder[];
 }
 
 export interface DatabaseFolder {
@@ -26,26 +27,60 @@ export interface DatabaseFolder {
   subFolders?: DatabaseSubFolder[];
 }
 
+function buildYearMonthFolders(prefix: string, label: string): DatabaseSubFolder[] {
+  const years = [2026, 2027];
+  return years.map((yr) => ({
+    id: `${prefix}-${yr}`,
+    name: `Năm ${yr}`,
+    description: `Báo cáo ${label} năm ${yr} (12 tháng).`,
+    subFolders: Array.from({ length: 12 }, (_, idx) => {
+      const m = String(idx + 1).padStart(2, '0');
+      const monthId = `${prefix}-${yr}-t${m}`;
+      const extraChildren: DatabaseSubFolder[] | undefined =
+        prefix === 'vpdh-mien' && yr === 2026 && idx + 1 === 12
+          ? [
+              {
+                id: '261121-quan-tri-q1-2027',
+                name: '261121 - Quản trị Quý 1 năm 2027',
+                description:
+                  'Bộ báo cáo Kế hoạch KD & Quản trị hoạt động Quý I năm 2027 (Toàn Công ty & 4 Showroom).'
+              }
+            ]
+          : undefined;
+
+      return {
+        id: monthId,
+        name: `Tháng ${m}`,
+        description: `Báo cáo ${label} tháng ${m}/${yr}.`,
+        subFolders: extraChildren
+      };
+    })
+  }));
+}
+
 export const DATABASE_FOLDERS: DatabaseFolder[] = [
   {
     id: 'he-thong-bao-cao',
     name: 'Hệ thống báo cáo',
-    description: 'Tổng hợp các mẫu biểu, file báo cáo định kỳ và chuyên đề.',
+    description: 'Tổng hợp các mẫu biểu, file báo cáo định kỳ và chuyên đề theo năm & tháng.',
     subFolders: [
       {
         id: 'vpdh-mien',
         name: 'VPĐH & Miền',
-        description: 'Báo cáo gửi Văn phòng Điều hành và Khối/Miền.'
+        description: 'Báo cáo gửi Văn phòng Điều hành và Khối/Miền.',
+        subFolders: buildYearMonthFolders('vpdh-mien', 'VPĐH & Miền')
       },
       {
         id: 'noi-bo',
         name: 'Nội Bộ',
-        description: 'Báo cáo quản trị nội bộ tại THACO AUTO Nghệ An.'
+        description: 'Báo cáo quản trị nội bộ tại THACO AUTO Nghệ An.',
+        subFolders: buildYearMonthFolders('noi-bo', 'Nội Bộ')
       },
       {
         id: 'chuyen-de',
         name: 'Chuyên Đề',
-        description: 'Các báo cáo phân tích, đánh giá chuyên đề.'
+        description: 'Các báo cáo phân tích, đánh giá chuyên đề.',
+        subFolders: buildYearMonthFolders('chuyen-de', 'Chuyên Đề')
       }
     ]
   },
@@ -101,6 +136,56 @@ export const DATABASE_FOLDERS: DatabaseFolder[] = [
 ];
 
 export const SYSTEM_DATABASE_FILES: DatabaseFileItem[] = [
+  // Hệ thống báo cáo -> VPĐH & Miền -> Năm 2026 -> Tháng 12 -> 261121 - Quản trị Quý 1 năm 2027
+  {
+    id: 'sys-bc-q1-2027-dc',
+    folderId: 'he-thong-bao-cao',
+    subFolderId: '261121-quan-tri-q1-2027',
+    name: 'Báo cáo KH KD & QTHĐ Quý I/2027 — Showroom Diễn Châu',
+    description: 'Báo cáo Kế hoạch Kinh doanh và Quản trị hoạt động Quý I năm 2027 tại Showroom Diễn Châu.',
+    format: 'pptx',
+    size: '3.46 MB',
+    updatedAt: '04/12/2026',
+    downloadUrl: './files/bao-cao/2026-t12-qt-q1-2027/bc-kh-kd-qthd-q1-2027-sr-dien-chau.pptx',
+    isSystemFile: true
+  },
+  {
+    id: 'sys-bc-q1-2027-hn',
+    folderId: 'he-thong-bao-cao',
+    subFolderId: '261121-quan-tri-q1-2027',
+    name: 'Báo cáo KH KD & QTHĐ Quý I/2027 — Showroom Hưng Nguyên',
+    description: 'Báo cáo Kế hoạch Kinh doanh và Quản trị hoạt động Quý I năm 2027 tại Showroom Hưng Nguyên.',
+    format: 'pptx',
+    size: '6.75 MB',
+    updatedAt: '03/12/2026',
+    downloadUrl: './files/bao-cao/2026-t12-qt-q1-2027/bc-kh-kd-qthd-q1-2027-sr-hung-nguyen.pptx',
+    isSystemFile: true
+  },
+  {
+    id: 'sys-bc-q1-2027-ll',
+    folderId: 'he-thong-bao-cao',
+    subFolderId: '261121-quan-tri-q1-2027',
+    name: 'Báo cáo KH KD & QTHĐ Quý I/2027 — Showroom Lê Lợi',
+    description: 'Báo cáo Kế hoạch Kinh doanh và Quản trị hoạt động Quý I năm 2027 tại Showroom Lê Lợi.',
+    format: 'pptx',
+    size: '4.75 MB',
+    updatedAt: '05/12/2026',
+    downloadUrl: './files/bao-cao/2026-t12-qt-q1-2027/bc-kh-kd-qthd-q1-2027-sr-le-loi.pptx',
+    isSystemFile: true
+  },
+  {
+    id: 'sys-bc-q1-2027-sb',
+    folderId: 'he-thong-bao-cao',
+    subFolderId: '261121-quan-tri-q1-2027',
+    name: 'Báo cáo KH KD & QTHĐ Quý I/2027 — Showroom Sân Bay',
+    description: 'Báo cáo Kế hoạch Kinh doanh và Quản trị hoạt động Quý I năm 2027 tại Showroom Sân Bay.',
+    format: 'pptx',
+    size: '3.63 MB',
+    updatedAt: '04/12/2026',
+    downloadUrl: './files/bao-cao/2026-t12-qt-q1-2027/bc-kh-kd-qthd-q1-2027-sr-san-bay.pptx',
+    isSystemFile: true
+  },
+
   // Tổ chức vận hành (4 PPTX)
   {
     id: 'sys-tcvh-dc',
