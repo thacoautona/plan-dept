@@ -21,10 +21,9 @@ import {
   mockGovernanceDocs
 } from './data/mockData';
 import {
-  INITIAL_WEEKLY_REPORT,
-  WeeklyReportData,
-  sumVehicleSegment,
-  sumServicePlan,
+  INITIAL_DEC_PLAN,
+  DecPlanData,
+  sumDecVehicles,
   calcPct
 } from './data/weeklyPlanData';
 import { orgPositionsData } from './data/orgData';
@@ -37,28 +36,28 @@ export function App() {
   // Core Data State
   const [plans, setPlans] = useState<PlanGoal[]>(mockPlanGoals);
   const [docs, setDocs] = useState<GovernanceDoc[]>(mockGovernanceDocs);
-  const [weeklyReport, setWeeklyReport] = useState<WeeklyReportData>(() => {
+  const [decPlan, setDecPlan] = useState<DecPlanData>(() => {
     try {
-      const saved = localStorage.getItem('thaco_na_weekly_report_v2');
-      return saved ? JSON.parse(saved) : INITIAL_WEEKLY_REPORT;
+      const saved = localStorage.getItem('thaco_na_dec_plan_v1');
+      return saved ? JSON.parse(saved) : INITIAL_DEC_PLAN;
     } catch {
-      return INITIAL_WEEKLY_REPORT;
+      return INITIAL_DEC_PLAN;
     }
   });
 
-  const handleUpdateWeeklyReport = (updated: WeeklyReportData) => {
-    setWeeklyReport(updated);
+  const handleUpdateDecPlan = (updated: DecPlanData) => {
+    setDecPlan(updated);
     try {
-      localStorage.setItem('thaco_na_weekly_report_v2', JSON.stringify(updated));
+      localStorage.setItem('thaco_na_dec_plan_v1', JSON.stringify(updated));
     } catch {
       // ignore
     }
   };
 
-  const handleResetWeeklyReport = () => {
-    setWeeklyReport(INITIAL_WEEKLY_REPORT);
+  const handleResetDecPlan = () => {
+    setDecPlan(INITIAL_DEC_PLAN);
     try {
-      localStorage.removeItem('thaco_na_weekly_report_v2');
+      localStorage.removeItem('thaco_na_dec_plan_v1');
     } catch {
       // ignore
     }
@@ -177,22 +176,22 @@ export function App() {
 
   // Export Executive Report as Markdown
   const handleExportReport = () => {
-    const pc = sumVehicleSegment(weeklyReport.vehicles, 'PC');
-    const cv = sumVehicleSegment(weeklyReport.vehicles, 'CV');
-    const dl = sumServicePlan(weeklyReport.services[0]);
-    const tb = sumServicePlan(weeklyReport.services[1]);
+    const dl = sumDecVehicles(decPlan.vehicles, 'DL');
+    const tb = sumDecVehicles(decPlan.vehicles, 'TB');
+    const dvptDl = decPlan.services[0];
+    const dvptTb = decPlan.services[1];
 
     const reportContent = `# BÁO CÁO TỔNG HỢP KẾ HOẠCH & QUẢN TRỊ ĐIỀU HÀNH
-Đơn vị: THACO AUTO Nghệ An | Kỳ báo cáo: ${weeklyReport.reportTitle}
+Đơn vị: THACO AUTO Nghệ An | Kỳ báo cáo: ${decPlan.reportTitle}
 Người lập: Trợ lý Kế hoạch | Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}
 
 ---
 
-## I. LŨY KẾ THỰC HIỆN TUẦN
-* **Xe Du lịch**: XHĐ ${pc.xhdTh}/${pc.xhdCt} xe (${calcPct(pc.xhdTh, pc.xhdCt)}% CT) | KHĐ: ${pc.khd} | HĐ tồn chưa XHĐ: ${pc.hdTon}
-* **Xe Tải Bus**: XHĐ ${cv.xhdTh}/${cv.xhdCt} xe (${calcPct(cv.xhdTh, cv.xhdCt)}% CT) | KHĐ: ${cv.khd} | HĐ tồn chưa XHĐ: ${cv.hdTon}
-* **DT DVPT Xe Du lịch**: ${dl.th.toFixed(2)}/${dl.ct} tỷ đ (${calcPct(dl.th, dl.ct)}% CT) | DT tồn: ${dl.dtTon.toFixed(2)} tỷ đ
-* **DT DVPT Xe Tải, Bus**: ${tb.th.toFixed(2)}/${tb.ct} tỷ đ (${tb.ct > 0 ? ((tb.th / tb.ct) * 100).toFixed(1) : 0}% CT) | DT tồn: ${tb.dtTon.toFixed(2)} tỷ đ
+## I. KẾ HOẠCH KINH DOANH THÁNG 12/2026
+* **Xe Du lịch**: TH ${dl.thT12}/${dl.khT12} xe (${calcPct(dl.thT12, dl.khT12)}% KH) | DT thuần KH: ${dl.revenuePlan} tỷ | LNTT KH: ${dl.profitPlan} tỷ
+* **Xe Tải Bus**: TH ${tb.thT12}/${tb.khT12} xe (${calcPct(tb.thT12, tb.khT12)}% KH) | DT thuần KH: ${tb.revenuePlan} tỷ | LNTT KH: ${tb.profitPlan} tỷ
+* **DVPT Xe Du lịch**: TH ${dvptDl.thT12.toFixed(2)}/${dvptDl.khT12} tỷ đ (${calcPct(dvptDl.thT12, dvptDl.khT12)}% KH) | LNTT KH: ${dvptDl.profitPlan} tỷ đ
+* **DVPT Xe Tải Bus**: TH ${dvptTb.thT12.toFixed(2)}/${dvptTb.khT12} tỷ đ (${calcPct(dvptTb.thT12, dvptTb.khT12)}% KH) | LNTT KH: ${dvptTb.profitPlan} tỷ đ
 
 ---
 
@@ -239,7 +238,7 @@ Người lập: Trợ lý Kế hoạch | Ngày xuất: ${new Date().toLocaleDate
         setDarkMode={setDarkMode}
         isAdmin={isAdmin}
         stats={{
-          plansCount: weeklyReport.vehicles.length + weeklyReport.services.length,
+          plansCount: decPlan.vehicles.length + decPlan.services.length,
           docsCount: docs.length
         }}
       />
@@ -262,7 +261,7 @@ Người lập: Trợ lý Kế hoạch | Ngày xuất: ${new Date().toLocaleDate
 
           {activeTab === 'dashboard' && (
             <DashboardView
-              weeklyReport={weeklyReport}
+              decPlan={decPlan}
               docs={docs}
               onNavigateTab={handleSelectTab}
             />
@@ -270,9 +269,9 @@ Người lập: Trợ lý Kế hoạch | Ngày xuất: ${new Date().toLocaleDate
 
           {activeTab === 'planning' && (
             <PlanningView
-              report={weeklyReport}
-              onUpdateReport={handleUpdateWeeklyReport}
-              onResetReport={handleResetWeeklyReport}
+              report={decPlan}
+              onUpdateReport={handleUpdateDecPlan}
+              onResetReport={handleResetDecPlan}
               isAdmin={isAdmin}
             />
           )}

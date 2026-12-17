@@ -1,6 +1,8 @@
 export interface ComparisonMetric2027 {
   name: string;
   y2026: string;
+  t1_2027: string;
+  q1_2027: string;
   kh2027: string;
   growth: string;
 }
@@ -26,34 +28,85 @@ export interface BusinessArea2027 {
   note?: string;
 }
 
-export interface ShowroomDirection2027 {
+export interface ShowroomPlan2027 {
   id: string;
   name: string;
   brands: string;
   direction: string;
+  y2025: { ds: string; dt: string; ln: string };
+  y2026: { ds: string; dt: string; ln: string };
+  t1_2027: { ds: string; dt: string; ln: string };
+  y2027: { ds: string; dt: string; ln: string; detail: string };
+}
+
+export interface Quarter1BrandMetric {
+  name: string;
+  unit: string;
+  t1_2027: string;
+  q1_2027: string;
+  y2027: string;
+  revQ1: string;
+  rev2027: string;
+  profitQ1: string;
+  profit2027: string;
+  breakEvenQ1: string;
+  breakEven2027: string;
+}
+
+export interface HrPlanRow2027 {
+  dept: string;
+  start2026: number;
+  hired2026: number;
+  resigned2026: number;
+  turnoverRate: string;
+  current: number;
+  end2026: number;
+  hireQ1: number;
+  endQ1_2027: number;
+  end2027: number;
 }
 
 export const OVERALL_KPIS_2027 = [
-  { label: 'Tổng doanh thu', value: '3.071 tỷ', delta: '↑ 14,2% vs 2026', color: 'blue' },
-  { label: 'Lợi nhuận sau thuế', value: '30,3 tỷ', delta: '↑ 6,7% vs 2026', color: 'emerald' },
-  { label: 'Doanh số Xe Du lịch mới', value: '3.442 xe', delta: '↑ 5,6% vs 2026', color: 'indigo' },
-  { label: 'Doanh số Xe Tải, Bus', value: '900 xe', delta: '↑ 21,8% vs 2026', color: 'amber' },
-  { label: 'Doanh thu DVPT', value: '189,5 tỷ', delta: '↑ 14,6% vs 2026', color: 'purple' },
-  { label: 'Định biên nhân sự', value: '305 NS', delta: 'Hiện hữu: 295 NS (+3,4%)', color: 'slate' }
+  { label: 'Tổng doanh thu 2027', value: '3.045,0 tỷ', delta: '↑ 14,4% vs 2026 (2.661 tỷ)' },
+  { label: 'Tổng Lợi nhuận 2027', value: '33,8 tỷ', delta: '↑ 20,7% vs 2026 (28,0 tỷ)' },
+  { label: 'Tổng Doanh số xe 2027', value: '4.611 xe', delta: 'DL: 3.550 • Tải Bus: 956 • QSD: 61' },
+  { label: 'Doanh thu DVPT 2027', value: '187,4 tỷ', delta: 'DL: 160,0 tỷ • Tải Bus: 27,4 tỷ' },
+  { label: 'Kế hoạch Quý I/2027', value: '985 xe', delta: 'DT: 640 tỷ • LN: 6,3 tỷ' },
+  { label: 'Định biên Nhân sự 2027', value: '306 – 312 NS', delta: 'Q1: 306 NS • Cuối năm: 312 NS' }
 ];
 
 export const COMPARISON_TABLE_2027: ComparisonMetric2027[] = [
-  { name: 'Kia', y2026: '1.723', kh2027: '1.800', growth: '4,5%' },
-  { name: 'Mazda', y2026: '1.425', kh2027: '1.500', growth: '5,3%' },
-  { name: 'Peugeot', y2026: '57', kh2027: '60', growth: '5,3%' },
-  { name: 'BMW', y2026: '53', kh2027: '70', growth: '32,1%' },
-  { name: 'Xe DL đã QSD', y2026: '37', kh2027: '52', growth: '40,5%' },
-  { name: 'Xe tải', y2026: '650', kh2027: '790', growth: '21,5%' },
-  { name: 'Xe bus', y2026: '89', kh2027: '110', growth: '23,6%' },
-  { name: 'DT DVPT du lịch (tỷ)', y2026: '140,9', kh2027: '160', growth: '13,6%' },
-  { name: 'DT DVPT tải, bus (tỷ)', y2026: '24,5', kh2027: '29,5', growth: '20,4%' },
-  { name: 'Tổng DT (tỷ)', y2026: '2.689', kh2027: '3.071', growth: '14,2%' },
-  { name: 'LNST (tỷ)', y2026: '28,4', kh2027: '30,3', growth: '6,7%' }
+  { name: 'Kia (xe)', y2026: '1.713', t1_2027: '185', q1_2027: '403', kh2027: '1.836', growth: '7,2%' },
+  { name: 'Mazda (xe)', y2026: '1.413', t1_2027: '152', q1_2027: '342', kh2027: '1.579', growth: '11,7%' },
+  { name: 'Peugeot (xe)', y2026: '53', t1_2027: '5', q1_2027: '11', kh2027: '65', growth: '22,6%' },
+  { name: 'BMW (xe)', y2026: '51', t1_2027: '6', q1_2027: '14', kh2027: '70', growth: '37,3%' },
+  { name: 'Xe Tải (xe)', y2026: '643', t1_2027: '52', q1_2027: '166', kh2027: '856', growth: '33,1%' },
+  { name: 'Xe Bus (xe)', y2026: '89', t1_2027: '10', q1_2027: '25', kh2027: '100', growth: '12,4%' },
+  { name: 'DT DVPT Du lịch (tỷ)', y2026: '141,1', t1_2027: '13,0', q1_2027: '35,3', kh2027: '160,0', growth: '13,4%' },
+  { name: 'DT DVPT Tải, Bus (tỷ)', y2026: '23,8', t1_2027: '1,9', q1_2027: '5,0', kh2027: '27,4', growth: '15,1%' },
+  { name: 'Tổng Doanh số (xe)', y2026: '3.983', t1_2027: '418', q1_2027: '985', kh2027: '4.611', growth: '15,8%' },
+  { name: 'Tổng Doanh thu (tỷ)', y2026: '2.661', t1_2027: '277', q1_2027: '640', kh2027: '3.045', growth: '14,4%' },
+  { name: 'Tổng Lợi nhuận (tỷ)', y2026: '28,0', t1_2027: '3,2', q1_2027: '6,3', kh2027: '33,8', growth: '20,7%' }
+];
+
+export const QUARTER1_BRAND_METRICS: Quarter1BrandMetric[] = [
+  { name: 'Kia', unit: 'xe', t1_2027: '185', q1_2027: '403', y2027: '1.836', revQ1: '213,2 tỷ', rev2027: '1.005,8 tỷ', profitQ1: '1,6 tỷ', profit2027: '9,6 tỷ', breakEvenQ1: '284 xe', breakEven2027: '1.164 xe' },
+  { name: 'Mazda', unit: 'xe', t1_2027: '152', q1_2027: '342', y2027: '1.579', revQ1: '208,8 tỷ', rev2027: '999,8 tỷ', profitQ1: '1,1 tỷ', profit2027: '6,6 tỷ', breakEvenQ1: '271 xe', breakEven2027: '1.146 xe' },
+  { name: 'Peugeot', unit: 'xe', t1_2027: '5', q1_2027: '11', y2027: '65', revQ1: '10,3 tỷ', rev2027: '57,6 tỷ', profitQ1: '-0,6 tỷ', profit2027: '-1,9 tỷ', breakEvenQ1: '45 xe', breakEven2027: '180 xe' },
+  { name: 'BMW', unit: 'xe', t1_2027: '6', q1_2027: '14', y2027: '70', revQ1: '33,1 tỷ', rev2027: '158,0 tỷ', profitQ1: '0,5 tỷ', profit2027: '2,0 tỷ', breakEvenQ1: '15 xe', breakEven2027: '60 xe' },
+  { name: 'Xe Tải', unit: 'xe', t1_2027: '52', q1_2027: '166', y2027: '856', revQ1: '53,4 tỷ', rev2027: '296,2 tỷ', profitQ1: '0,3 tỷ', profit2027: '1,4 tỷ', breakEvenQ1: '134 xe', breakEven2027: '699 xe' },
+  { name: 'Xe Bus', unit: 'xe', t1_2027: '10', q1_2027: '25', y2027: '100', revQ1: '80,7 tỷ', rev2027: '338,4 tỷ', profitQ1: '0,4 tỷ', profit2027: '1,7 tỷ', breakEvenQ1: '19 xe', breakEven2027: '76 xe' },
+  { name: 'DVPT Xe Du lịch', unit: 'tỷ', t1_2027: '13,0 tỷ', q1_2027: '35,3 tỷ', y2027: '160,0 tỷ', revQ1: '35,3 tỷ', rev2027: '160,0 tỷ', profitQ1: '4,2 tỷ', profit2027: '20,6 tỷ', breakEvenQ1: '22,8 tỷ', breakEven2027: '96,4 tỷ' },
+  { name: 'DVPT Xe Tải, Bus', unit: 'tỷ', t1_2027: '1,9 tỷ', q1_2027: '5,0 tỷ', y2027: '27,4 tỷ', revQ1: '5,0 tỷ', rev2027: '27,4 tỷ', profitQ1: '0,2 tỷ', profit2027: '1,8 tỷ', breakEvenQ1: '5,0 tỷ', breakEven2027: '22,9 tỷ' }
+];
+
+export const HR_PLAN_2027: HrPlanRow2027[] = [
+  { dept: '1. Văn phòng Công ty', start2026: 41, hired2026: 3, resigned2026: 4, turnoverRate: '10%', current: 41, end2026: 41, hireQ1: 0, endQ1_2027: 41, end2027: 41 },
+  { dept: '2. Showroom (Tổng)', start2026: 234, hired2026: 54, resigned2026: 36, turnoverRate: '15%', current: 254, end2026: 257, hireQ1: 8, endQ1_2027: 265, end2027: 271 },
+  { dept: '   - Bán hàng xe', start2026: 83, hired2026: 29, resigned2026: 19, turnoverRate: '22%', current: 91, end2026: 91, hireQ1: 6, endQ1_2027: 97, end2027: 101 },
+  { dept: '   - Dịch vụ Phụ tùng', start2026: 114, hired2026: 24, resigned2026: 15, turnoverRate: '12%', current: 128, end2026: 130, hireQ1: 2, endQ1_2027: 132, end2027: 133 },
+  { dept: '   - Hỗ trợ bán hàng', start2026: 37, hired2026: 1, resigned2026: 2, turnoverRate: '6%', current: 35, end2026: 36, hireQ1: 0, endQ1_2027: 36, end2027: 37 },
+  { dept: 'TỔNG TOÀN CÔNG TY', start2026: 275, hired2026: 57, resigned2026: 40, turnoverRate: '14%', current: 295, end2026: 298, hireQ1: 8, endQ1_2027: 306, end2027: 312 }
 ];
 
 export const PILLARS_2027: Pillar2027[] = [
@@ -95,23 +148,21 @@ export const AREAS_2027: BusinessArea2027[] = [
     title: 'Kinh doanh xe du lịch',
     category: 'Kinh doanh',
     orientation:
-      'Dẫn đầu thị phần xe du lịch tại Nghệ An; nâng cao năng lực cạnh tranh theo từng mẫu xe, phân khúc và thương hiệu; gia tăng tỷ trọng xe cao cấp và hiệu quả kinh doanh.',
+      'Giữ doanh số lớn các mẫu Seltos, Sonet, Carens, CX8, CX5, Mazda 2 để tăng thị phần; đẩy mạnh nhóm xe cao cấp Kia Mazda (trên 10%), xử lý tồn hồ sơ Peugeot và Pre-Sale xe CBU BMW.',
     rows: [
       { topic: 'Quản trị thị trường', direction: 'Phân giao địa bàn, quản trị dung lượng và thị phần theo từng khu vực, từng mẫu xe.' },
-      { topic: 'Kia, Mazda', direction: 'Giữ vững các phân khúc chủ lực; gia tăng tỷ trọng nhóm xe cao cấp từ 9% lên 15%.' },
-      { topic: 'Stellantis', direction: 'Tái tổ chức hoạt động bán hàng Peugeot; tập trung phát triển thị trường 3008, 5008; phát triển khách hàng Jeep, RAM.' },
-      { topic: 'BMW, MINI', direction: 'Nâng cao năng lực bán hàng xe cao cấp; xây dựng tệp khách hàng mục tiêu; cải thiện năng lực cạnh tranh.' },
-      { topic: 'Xe đã QSD', direction: 'Phát triển hoạt động thu mua, đổi xe, bán xe đã qua sử dụng gắn với bán xe mới.' },
-      { topic: 'Quản trị bán hàng', direction: 'Quản trị toàn bộ quá trình từ khách hàng tiềm năng, lái thử, báo giá, hợp đồng đến giao xe.' },
-      { topic: 'Hiệu quả kinh doanh', direction: 'Kiểm soát giá bán, chính sách bán hàng, chi phí bán hàng và lợi nhuận trên từng xe.' },
-      { topic: 'Đội ngũ bán hàng', direction: 'Nâng cao năng lực tư vấn sản phẩm, tư vấn tài chính, khai thác khách hàng và năng suất TVBH.' }
+      { topic: 'Kia, Mazda', direction: 'Giữ vững các phân khúc chủ lực; gia tăng nhóm xe cao cấp Kia, Mazda từ 9% lên trên 10%.' },
+      { topic: 'Peugeot', direction: 'Xử lý dứt điểm 10 xe tồn hồ sơ (lỗ 1,7 tỷ) và 1 xe hủy (lỗ 130 triệu); đẩy mạnh 3008, 5008 All new và 408 cá nhân hóa.' },
+      { topic: 'BMW, MINI', direction: 'Giữ doanh số lớn X1, X3; triển khai Pre-Sale các mẫu xe CBU để gia tăng hiệu quả kinh doanh.' },
+      { topic: 'Xe đã QSD', direction: 'Phát triển hoạt động thu mua, đổi xe, bán xe đã qua sử dụng gắn với bán xe mới (KH 61 xe).' },
+      { topic: 'Quản trị bán hàng', direction: 'Kiểm soát chặt chẽ chi phí, DTHHCL, tình trạng hủy XHĐ và tiến độ thanh toán.' }
     ],
     kpis: [
-      'Doanh số xe mới: 3.442 xe',
-      'Doanh số xe đã QSD: 52 xe',
-      'Doanh thu: 2.273 tỷ đồng',
-      'Lợi nhuận: 14 tỷ đồng',
-      'Tỷ trọng nhóm xe cao cấp Kia, Mazda: 15%'
+      'Tổng Xe DL mới: 3.550 xe (Q1: 770 xe)',
+      'Kia: 1.836 xe • Mazda: 1.579 xe',
+      'Peugeot: 65 xe • BMW: 70 xe • QSD: 61 xe',
+      'DT thuần Kia & Mazda: 2.005,6 tỷ • Cao cấp: 215,5 tỷ',
+      'LNTT Kia & Mazda: 16,2 tỷ • Cao cấp: 0,1 tỷ'
     ]
   },
   {
@@ -119,24 +170,19 @@ export const AREAS_2027: BusinessArea2027[] = [
     title: 'Kinh doanh xe tải, bus',
     category: 'Kinh doanh',
     orientation:
-      'Gia tăng thị phần xe tải, bus; chuyển mạnh từ bán sản phẩm sang cung cấp giải pháp vận tải phù hợp với nhu cầu khách hàng.',
+      'Gia tăng năng lực cạnh tranh xe TNMD (mục tiêu thị phần 70%); tăng trưởng nhanh xe Tải Trung; đưa xe đầu kéo vào các khách hàng lô lớn (100 xe, 15–20% thị phần); triển khai xe năng lượng mới.',
     rows: [
       { topic: 'Xe tải nhẹ', direction: 'Gia tăng năng lực cạnh tranh xe TNMD; nâng thị phần từ 59% lên 70%.' },
-      { topic: 'Xe tải trung, tải nặng', direction: 'Khai thác khách hàng theo ngành nghề, lĩnh vực sản xuất, kinh doanh và vận tải.' },
-      { topic: 'Xe đầu kéo', direction: 'Tập trung khách hàng doanh nghiệp, khách hàng lô lớn; xây dựng phương án bán hàng tổng thể.' },
-      { topic: 'Sơ mi rơ moóc', direction: 'Khai thác đồng bộ với khách hàng đầu kéo và doanh nghiệp logistics.' },
-      { topic: 'Xe bus', direction: 'Quản trị khách hàng vận tải hành khách, du lịch, trường học và doanh nghiệp.' },
-      { topic: 'Xe năng lượng mới', direction: 'Chủ động phát triển thị trường, tiếp cận khách hàng và triển khai bán hàng.' },
-      { topic: 'Giải pháp bán hàng', direction: 'Kết hợp sản phẩm, tài chính, DVPT và chi phí vận hành phương tiện.' },
-      { topic: 'Quản trị khách hàng', direction: 'Xây dựng cơ sở dữ liệu khách hàng doanh nghiệp, đội xe và chu kỳ thay thế phương tiện.' }
+      { topic: 'Xe tải trung, tải nặng', direction: 'Tăng trưởng nhanh xe Tải Trung; khai thác khách hàng theo ngành nghề sản xuất, vận tải.' },
+      { topic: 'Xe đầu kéo & SMRM', direction: 'Tập trung khách hàng doanh nghiệp lô lớn (mục tiêu 100 xe, chiếm 15–20% thị phần).' },
+      { topic: 'Xe bus', direction: 'Quản trị khách hàng vận tải hành khách, du lịch, trường học và doanh nghiệp (KH 100 xe).' },
+      { topic: 'Xe năng lượng mới', direction: 'Chủ động phát triển thị trường, tiếp cận khách hàng và chiếm lĩnh thị phần.' }
     ],
     kpis: [
-      'Xe tải: 790 xe',
-      'Xe bus: 110 xe',
-      'Doanh thu: 608 tỷ đồng',
-      'Lợi nhuận: 3 tỷ đồng',
-      'Thị phần TNMD: 70%',
-      'Thị phần xe đầu kéo: 15%'
+      'Tổng Tải & Bus: 956 xe (Q1: 191 xe)',
+      'Xe Tải: 856 xe (Q1: 166 xe) • LNTT: 1,4 tỷ',
+      'Xe Bus: 100 xe (Q1: 25 xe) • LNTT: 1,7 tỷ',
+      'Tổng DT thuần: 634,6 tỷ • LNTT: 3,0 tỷ'
     ]
   },
   {
@@ -144,21 +190,17 @@ export const AREAS_2027: BusinessArea2027[] = [
     title: 'Kinh doanh dịch vụ phụ tùng xe du lịch',
     category: 'Kinh doanh',
     orientation:
-      'Phát triển DVPT trở thành nền tảng lợi nhuận ổn định và bền vững; tăng tỷ lệ khai thác khách hàng, công suất xưởng và năng suất lao động.',
+      'Triển khai chính sách CSKH thu hút khách hàng vào xưởng, nâng tỷ lệ khai thác NBH từ 52% lên 60%; tăng tỷ lệ DVGT/RO đạt 15%; đào tạo TVDV nâng DT/lượt xe từ 2,98 triệu lên 3,05 triệu.',
     rows: [
       { topic: 'Khai thác khách hàng', direction: 'Quản trị dữ liệu xe NBH; nâng tỷ lệ khai thác từ 52% lên 60%.' },
-      { topic: 'Chăm sóc khách hàng', direction: 'Chủ động nhắc bảo dưỡng, đặt hẹn, chăm sóc khách hàng sau sửa chữa.' },
-      { topic: 'Khai thác doanh thu', direction: 'Gia tăng doanh thu bảo dưỡng, sửa chữa, đồng sơn, phụ tùng và vật tư.' },
+      { topic: 'Doanh thu / lượt xe', direction: 'Đào tạo TVDV, nâng tỷ lệ DVGT/RO đạt 15%, tăng DT/lượt xe lên 3,05 triệu.' },
       { topic: 'Năng suất xưởng', direction: 'Quản trị công suất khoang sửa chữa, giờ công, thời gian sửa chữa và hiệu suất KTV.' },
-      { topic: 'Quản trị TVDV', direction: 'Giao KPI doanh thu, lượt xe, doanh thu/lượt xe và chất lượng phục vụ.' },
-      { topic: 'Quản trị KTV', direction: 'Giao KPI năng suất, chất lượng sửa chữa, giờ công và tỷ lệ sửa chữa lại.' },
-      { topic: 'Phụ tùng', direction: 'Kiểm soát tồn kho, khả năng đáp ứng phụ tùng và phụ tùng chậm luân chuyển.' },
-      { topic: 'Chi phí', direction: 'Kiểm soát vật tư tiêu hao, nhân công, chi phí vận hành và hiệu quả từng xưởng.' }
+      { topic: 'Phụ tùng & Chi phí', direction: 'Kiểm soát tồn kho, vật tư tiêu hao, nhân công và hiệu quả từng xưởng.' }
     ],
     kpis: [
-      'Doanh thu DVPT: 160 tỷ đồng',
-      'Lợi nhuận: 19,6 tỷ đồng',
-      'Tỷ lệ khai thác xe NBH: 60%'
+      'Doanh thu 2027: 160,0 tỷ (Q1: 35,3 tỷ)',
+      'Kia/Mazda: 133,8 tỷ • Stellantis: 17,8 tỷ • BMW: 8,4 tỷ',
+      'LNTT: 20,6 tỷ (Q1: 4,2 tỷ) • Hòa vốn: 96,4 tỷ'
     ]
   },
   {
@@ -166,56 +208,47 @@ export const AREAS_2027: BusinessArea2027[] = [
     title: 'Kinh doanh dịch vụ phụ tùng xe tải, bus',
     category: 'Kinh doanh',
     orientation:
-      'Phát triển DVPT gắn với hoạt động vận tải của khách hàng; gia tăng nhanh doanh thu bán lẻ phụ tùng, năng suất xưởng và hiệu quả hoạt động.',
+      'Tổ chức CSKH trực tiếp theo nhóm xe, khai thác ĐS xe bus (7.288 triệu, chiếm 27% DT); ký kết 50 HĐ nguyên tắc SC & cung ứng PT-VT (chiếm 30% DT); tăng nhanh PT-VT bán lẻ (5.205 triệu, 19% DT).',
     rows: [
-      { topic: 'Khách hàng đội xe', direction: 'Quản trị danh sách đội xe, nhu cầu bảo dưỡng, sửa chữa và thay thế phụ tùng.' },
-      { topic: 'Dịch vụ lưu động', direction: 'Phát triển phương thức phục vụ phù hợp với khách hàng vận tải.' },
-      { topic: 'Bán lẻ phụ tùng', direction: 'Phát triển khách hàng gara, doanh nghiệp vận tải và khách hàng cá nhân.' },
-      { topic: 'Hợp đồng dịch vụ', direction: 'Nghiên cứu triển khai hợp đồng bảo dưỡng, cung ứng phụ tùng định kỳ.' },
-      { topic: 'Năng suất xưởng', direction: 'Nâng cao năng suất KTV, hiệu suất khoang sửa chữa và khả năng đáp ứng.' },
-      { topic: 'Hiệu quả kinh doanh', direction: 'Kiểm soát giá vốn, chi phí hoạt động và lợi nhuận theo nhóm dịch vụ.' }
+      { topic: 'Khách hàng đội xe & HĐ', direction: 'Ký kết hợp đồng nguyên tắc SC & cung ứng PT-VT (mục tiêu 50 HĐ, chiếm 30% DT).' },
+      { topic: 'Đồng sơn xe Bus', direction: 'Đẩy mạnh khai thác ĐS xe bus đạt 7.288 triệu đồng (27% DT).' },
+      { topic: 'Bán lẻ phụ tùng', direction: 'Tăng nhanh DT PT-VT bán lẻ đạt 5.205 triệu đồng (19% DT).' },
+      { topic: 'Dịch vụ lưu động', direction: 'Phát triển phương thức phục vụ phù hợp với khách hàng vận tải.' }
     ],
     kpis: [
-      'Doanh thu DVPT: 29,5 tỷ đồng',
-      'Lợi nhuận: 1,6 tỷ đồng',
-      'Doanh thu bán lẻ phụ tùng: 500 triệu đồng/tháng'
+      'Doanh thu 2027: 27,4 tỷ (Q1: 5,0 tỷ)',
+      'Xe Tải: 10,7 tỷ • Xe Bus: 11,5 tỷ • Bán lẻ: 5,2 tỷ',
+      'LNTT: 1,8 tỷ (Q1: 0,2 tỷ) • Hòa vốn: 22,9 tỷ'
     ],
-    note: 'Cơ cấu lợi nhuận KH 2027: DVPT đóng góp 21,2 tỷ (55,5%), Kinh doanh xe đóng góp 17 tỷ (44,5%) trên tổng lợi nhuận 4 mảng (38,2 tỷ). DVPT chỉ chiếm ~6,2% tổng doanh thu nhưng mang lại hơn 50% lợi nhuận.'
+    note: 'DVPT đóng góp nguồn lợi nhuận chủ lực & ổn định nhất toàn Công ty (tổng LNTT DVPT KH 2027 đạt 22,4 tỷ đồng).'
   },
   {
     code: '05',
     title: 'Tài chính – Kế toán',
     category: 'Quản trị & Hỗ trợ',
     orientation:
-      'Quản trị tài chính chủ động, đảm bảo an toàn dòng tiền, nâng cao hiệu quả sử dụng vốn và kiểm soát lợi nhuận thực chất.',
+      'Quản trị tài chính chủ động, kiểm soát chi phí theo từng thương hiệu, mảng hoạt động, showroom; điều hành tăng DTHHCL và kiểm soát dòng tiền.',
     rows: [
-      { topic: 'Lợi nhuận', direction: 'Quản trị lợi nhuận theo thương hiệu, mảng hoạt động, showroom và cấp công ty.' },
-      { topic: 'Dòng tiền', direction: 'Lập kế hoạch dòng tiền tuần, tháng; chủ động cân đối nguồn vốn.' },
-      { topic: 'Công nợ', direction: 'Kiểm soát hạn mức, thời hạn thanh toán, công nợ quá hạn và rủi ro thu hồi.' },
-      { topic: 'Vốn lưu động', direction: 'Kiểm soát vốn tồn kho xe, phụ tùng và các khoản phải thu.' },
-      { topic: 'Chi phí', direction: 'Xây dựng định mức và ngân sách chi phí theo từng đơn vị.' },
-      { topic: 'Đầu tư', direction: 'Đánh giá hiệu quả đầu tư, thời gian thu hồi vốn và khả năng khai thác tài sản.' },
+      { topic: 'Lợi nhuận & Chi phí', direction: 'Kiểm soát chi phí theo từng thương hiệu, mảng hoạt động, showroom và cấp công ty.' },
+      { topic: 'Dòng tiền & Thanh toán', direction: 'Kiểm soát tình trạng XHĐ và tiến độ thanh toán để đảm bảo dòng tiền.' },
+      { topic: 'Công nợ & Vốn lưu động', direction: 'Kiểm soát hạn mức, tồn kho xe, phụ tùng và công nợ quá hạn.' },
       { topic: 'Báo cáo quản trị', direction: 'Cung cấp số liệu kịp thời phục vụ công tác ra quyết định của TGĐ.' }
     ],
-    kpis: ['LNST', 'Tỷ suất lợi nhuận', 'Vòng quay vốn', 'Chi phí/doanh thu', 'Công nợ quá hạn', 'Chi phí lãi vay', 'Dòng tiền HĐKD']
+    kpis: ['Tổng DT: 3.045 tỷ', 'Tổng LN: 33,8 tỷ', 'Dòng tiền & Vòng quay vốn']
   },
   {
     code: '06',
     title: 'Tổ chức – Nhân sự',
     category: 'Quản trị & Hỗ trợ',
     orientation:
-      'Kiện toàn bộ máy quản lý, xây dựng đội ngũ có năng lực thực thi, nâng cao năng suất lao động và thu nhập gắn với hiệu quả công việc.',
+      'Kiện toàn bộ máy quản lý (TP DVPT tại SR Diễn Châu); tập trung tuyển dụng TVBH và KTV cho SR Diễn Châu; kiểm soát tỷ lệ nghỉ việc (hiện 14%, cao tại Diễn Châu 16%, Hưng Nguyên 17%, xe cao cấp Sân Bay 26%).',
     rows: [
-      { topic: 'Cơ cấu tổ chức', direction: 'Rà soát chức năng, nhiệm vụ, phân cấp và trách nhiệm từng vị trí.' },
-      { topic: 'Nhân sự quản lý', direction: 'Kiện toàn các vị trí quản lý còn thiếu; nâng cao năng lực điều hành cấp trung.' },
-      { topic: 'Tuyển dụng', direction: 'Ưu tiên TVBH, KTV tại Diễn Châu và các vị trí kinh doanh còn thiếu.' },
-      { topic: 'Định biên', direction: 'Quản trị định biên 305 NS gắn với khối lượng công việc và hiệu quả hoạt động.' },
-      { topic: 'Năng suất', direction: 'Xây dựng KPI đến từng vị trí, quản trị năng suất theo tháng.' },
-      { topic: 'Đào tạo', direction: 'Đào tạo theo chức danh, năng lực chuyên môn và năng lực quản lý.' },
-      { topic: 'Thu nhập', direction: 'Gắn tiền lương, thưởng với năng suất, chất lượng và hiệu quả.' },
-      { topic: 'Giữ chân nhân sự', direction: 'Tập trung xử lý tỷ lệ nghỉ việc cao tại Hưng Nguyên, Diễn Châu và nhóm xe cao cấp Sân Bay.' }
+      { topic: 'Kiện toàn quản lý', direction: 'Bổ sung TP DVPT tại SR Diễn Châu; nâng cao năng lực điều hành cấp trung.' },
+      { topic: 'Tuyển dụng trọng điểm', direction: 'Ưu tiên tuyển đủ TVBH xe Tải Bus, TVBH và KTV sơn tại SR Diễn Châu.' },
+      { topic: 'Quản trị định biên', direction: 'Lộ trình: 295 NS hiện hữu → 298 (cuối 2026) → 306 (Q1/2027) → 312 NS (cuối 2027).' },
+      { topic: 'Quỹ lương & Năng suất', direction: 'Quỹ lương 3,63 tỷ/tháng (2026: 3,55 tỷ); gắn thu nhập với hiệu quả và giữ chân nhân sự.' }
     ],
-    kpis: ['Doanh thu bình quân/NS: 10,07 tỷ', 'LNST bình quân/NS: 99,3 triệu', 'Kiểm soát tỷ lệ nghỉ việc < 10% (2026: 14%)']
+    kpis: ['Định biên Q1/2027: 306 NS', 'Dự kiến cuối 2027: 312 NS', 'Giảm tỷ lệ nghỉ việc < 10% (2026: 14%)']
   },
   {
     code: '07',
@@ -226,13 +259,9 @@ export const AREAS_2027: BusinessArea2027[] = [
     rows: [
       { topic: 'Kế hoạch kinh doanh', direction: 'Phân rã kế hoạch năm theo quý, tháng, showroom và mảng hoạt động.' },
       { topic: 'Chương trình hành động', direction: 'Mỗi chỉ tiêu phải có giải pháp, người chịu trách nhiệm và thời hạn.' },
-      { topic: 'Quản trị KPI', direction: 'Xây dựng hệ thống KPI từ cấp công ty đến từng vị trí công việc.' },
-      { topic: 'Dự báo', direction: 'Dự báo kết quả thực hiện, nhận diện nguy cơ không hoàn thành kế hoạch.' },
-      { topic: 'Báo cáo', direction: 'Chuẩn hóa hệ thống báo cáo ngày, tuần, tháng.' },
-      { topic: 'Kiểm soát chỉ đạo', direction: 'Theo dõi toàn bộ nhiệm vụ, kết luận và chỉ đạo của TGĐ.' },
-      { topic: 'Phối hợp', direction: 'Kiểm soát các điểm nghẽn trong phối hợp giữa showroom và phòng nghiệp vụ.' }
-    ],
-    note: 'Chuyển từ phương thức báo cáo kết quả đã xảy ra sang dự báo kết quả và chủ động điều hành trước khi phát sinh vấn đề.'
+      { topic: 'Quản trị KPI & Dự báo', direction: 'Dự báo kết quả thực hiện, nhận diện nguy cơ không hoàn thành kế hoạch.' },
+      { topic: 'Kiểm soát chỉ đạo', direction: 'Theo dõi toàn bộ nhiệm vụ, kết luận và chỉ đạo của TGĐ.' }
+    ]
   },
   {
     code: '08',
@@ -241,30 +270,22 @@ export const AREAS_2027: BusinessArea2027[] = [
     orientation:
       'Marketing bám sát mục tiêu kinh doanh, phát triển thị trường và khách hàng; quản trị hiệu quả đầu tư marketing đến kết quả bán hàng.',
     rows: [
-      { topic: 'Nghiên cứu thị trường', direction: 'Phân tích dung lượng, thị phần, đối thủ, xu hướng và nhu cầu khách hàng.' },
-      { topic: 'Marketing địa bàn', direction: 'Xây dựng chương trình theo từng khu vực, showroom và nhóm khách hàng.' },
-      { topic: 'Digital Marketing', direction: 'Tăng khả năng tiếp cận và tạo khách hàng tiềm năng trên nền tảng số.' },
-      { topic: 'Marketing sản phẩm', direction: 'Tập trung sản phẩm chủ lực, xe cao cấp, sản phẩm mới và xe năng lượng mới.' },
+      { topic: 'Nghiên cứu & Địa bàn', direction: 'Phân tích dung lượng, thị phần, đối thủ; xây dựng chương trình theo từng showroom.' },
+      { topic: 'Digital & Sản phẩm', direction: 'Tập trung sản phẩm chủ lực, xe cao cấp, sản phẩm mới và xe năng lượng mới.' },
       { topic: 'Marketing DVPT', direction: 'Tăng tỷ lệ khách hàng quay lại, phát triển khách hàng ngoài hệ thống.' },
-      { topic: 'Quản trị dữ liệu', direction: 'Chuẩn hóa dữ liệu khách hàng và kiểm soát quá trình chuyển đổi.' },
       { topic: 'Hiệu quả ngân sách', direction: 'Đánh giá chi phí/khách hàng tiềm năng, chi phí/hợp đồng và chi phí/xe bán.' }
-    ],
-    note: 'Marketing phải được quản trị như một hoạt động đầu tư tạo ra khách hàng và doanh thu, không đơn thuần là tổ chức sự kiện hoặc truyền thông.'
+    ]
   },
   {
     code: '09',
     title: 'Hành chính và quản trị nội bộ',
     category: 'Quản trị & Hỗ trợ',
     orientation:
-      'Xây dựng môi trường làm việc chuyên nghiệp, kỷ luật, an toàn; tối ưu chi phí hành chính và nâng cao chất lượng phục vụ nội bộ.',
+      'Xây dựng môi trường làm việc chuyên nghiệp, kỷ luật, an toàn; tối ưu chi phí hành chính và khai thác hiệu quả cơ sở vật chất (như diện tích chưa sử dụng tại SR Hưng Nguyên).',
     rows: [
-      { topic: 'Hành chính', direction: 'Chuẩn hóa quy trình, văn bản, hồ sơ và công tác phục vụ điều hành.' },
-      { topic: 'Tài sản', direction: 'Quản trị tài sản, công cụ dụng cụ và hiệu quả sử dụng.' },
-      { topic: 'AS & MTLV', direction: 'Duy trì tiêu chuẩn an toàn và môi trường làm việc tại các showroom, xưởng.' },
-      { topic: 'Chi phí', direction: 'Kiểm soát điện, nước, văn phòng phẩm, bảo vệ và chi phí hành chính.' },
-      { topic: 'Cơ sở vật chất', direction: 'Quản trị bảo trì, sửa chữa, nâng cấp và khai thác cơ sở vật chất.' },
-      { topic: 'Văn hóa doanh nghiệp', direction: 'Nâng cao ý thức trách nhiệm, kỷ luật, tác phong và tinh thần phối hợp.' },
-      { topic: 'Số hóa', direction: 'Giảm thủ tục hành chính, tăng hiệu quả quản lý hồ sơ và giao việc.' }
+      { topic: 'Hành chính & Tài sản', direction: 'Chuẩn hóa quy trình, văn bản, hồ sơ và quản trị tài sản, CCDC.' },
+      { topic: 'AS & MTLV & CSVC', direction: 'Duy trì tiêu chuẩn an toàn, bảo trì nâng cấp và rà soát tối ưu diện tích tại các Showroom.' },
+      { topic: 'Chi phí & Số hóa', direction: 'Kiểm soát chi phí vận hành hành chính và đẩy mạnh số hóa giao việc.' }
     ]
   },
   {
@@ -274,15 +295,10 @@ export const AREAS_2027: BusinessArea2027[] = [
     orientation:
       'Đảm bảo cung ứng xe kịp thời cho kinh doanh, tối ưu tồn kho, giảm chi phí vốn và nâng cao chất lượng giao xe.',
     rows: [
-      { topic: 'Kế hoạch nguồn xe', direction: 'Cân đối nhu cầu bán hàng, hợp đồng và nguồn cung.' },
-      { topic: 'Tồn kho', direction: 'Quản trị tồn kho theo thương hiệu, mẫu xe, phiên bản, màu sắc và tuổi tồn.' },
-      { topic: 'Xe tồn lâu', direction: 'Xây dựng phương án xử lý theo từng xe, gắn trách nhiệm đơn vị kinh doanh.' },
-      { topic: 'Điều chuyển', direction: 'Tối ưu điều chuyển xe giữa các showroom.' },
-      { topic: 'Chất lượng xe', direction: 'Kiểm soát chất lượng trong lưu kho, bảo quản và trước giao xe.' },
-      { topic: 'Giao nhận', direction: 'Chuẩn hóa quy trình, thời gian và chất lượng bàn giao.' },
-      { topic: 'Chi phí', direction: 'Kiểm soát chi phí vận chuyển, lưu kho và tổn thất phát sinh.' }
+      { topic: 'Nguồn xe & Tồn kho', direction: 'Cân đối nhu cầu bán hàng, hợp đồng, kiểm soát xe tồn lâu theo tuổi tồn.' },
+      { topic: 'Chất lượng & Giao nhận', direction: 'Kiểm soát chất lượng lưu kho, bảo quản và chuẩn hóa thời gian bàn giao xe.' }
     ],
-    kpis: ['Số ngày tồn kho bình quân', 'Tỷ lệ xe tồn > 90 ngày', 'Vòng quay tồn kho', 'Tỷ lệ giao xe đúng hạn', 'Chi phí giao nhận/xe']
+    kpis: ['Số ngày tồn kho BQ', 'Tỷ lệ xe tồn > 90 ngày', 'Tỷ lệ giao xe đúng hạn']
   },
   {
     code: '11',
@@ -291,40 +307,52 @@ export const AREAS_2027: BusinessArea2027[] = [
     orientation:
       'Chủ động phòng ngừa rủi ro, kiểm soát tuân thủ và bảo vệ tài sản doanh nghiệp xuyên suốt toàn công ty.',
     rows: [
-      { topic: 'Rủi ro kinh doanh', direction: 'Kiểm soát chính sách giá, chiết khấu, hợp đồng và cam kết với khách hàng.' },
-      { topic: 'Rủi ro tài chính', direction: 'Kiểm soát thu chi, công nợ, tiền mặt và thanh toán.' },
-      { topic: 'Rủi ro tài sản', direction: 'Kiểm soát xe, phụ tùng, vật tư và tài sản công ty.' },
-      { topic: 'Rủi ro nhân sự', direction: 'Kiểm soát phân quyền, bàn giao và trách nhiệm công việc.' },
-      { topic: 'Tuân thủ', direction: 'Kiểm tra việc thực hiện quy trình, quy định và phân cấp quản trị.' },
-      { topic: 'Khắc phục', direction: 'Theo dõi kết quả xử lý sai sót, không để tái diễn.' }
+      { topic: 'Rủi ro KD & Tài chính', direction: 'Kiểm soát chính sách giá, chiết khấu, hợp đồng, thu chi và công nợ.' },
+      { topic: 'Tuân thủ & Khắc phục', direction: 'Kiểm tra việc thực hiện quy trình, quy định và theo dõi khắc phục sai sót.' }
     ]
   }
 ];
 
-export const SHOWROOM_DIRECTIONS_2027: ShowroomDirection2027[] = [
+export const SHOWROOM_DIRECTIONS_2027: ShowroomPlan2027[] = [
   {
     id: 'sr-sb',
-    name: '1. Showroom Sân Bay',
+    name: '1. SR Sân Bay (Du lịch)',
     brands: 'Kia, Mazda, Stellantis, BMW',
-    direction: 'Phát triển kinh doanh xe cao cấp; nâng cao chất lượng trải nghiệm khách hàng; phát huy vai trò xưởng MGĐ trung tâm và đồng sơn nhẹ.'
+    direction: 'Tăng nhanh doanh số xe Cao cấp; chuẩn hóa quy trình dịch vụ theo thương hiệu, tập trung CSKH xe Cao cấp; phát huy vai trò xưởng MGĐ trung tâm và đồng sơn nhẹ.',
+    y2025: { ds: '1.473 xe', dt: '1.068 tỷ', ln: '10,6 tỷ' },
+    y2026: { ds: '1.309 xe', dt: '897 tỷ', ln: '8,2 tỷ' },
+    t1_2027: { ds: '142 xe', dt: '101 tỷ', ln: '1,6 tỷ' },
+    y2027: { ds: '1.417 xe', dt: '1.037 tỷ', ln: '11,9 tỷ', detail: 'Xe DL: 977 tỷ • DVPT DL: 60,0 tỷ' }
   },
   {
     id: 'sr-ll',
-    name: '2. Showroom Lê Lợi',
+    name: '2. SR Lê Lợi (Kia, Mazda; Tải nhẹ)',
     brands: 'Kia, Mazda, Tải nhẹ',
-    direction: 'Tối đa hiệu quả kinh doanh tại địa bàn; phát huy năng lực xưởng đồng sơn nặng xe du lịch và bảo dưỡng xe tải nhẹ.'
+    direction: 'Tăng nhanh doanh số xe phổ thông và Tải tại thị trường trung tâm; đẩy mạnh doanh thu DVPT đặc biệt MGĐ và Đồng sơn nặng xe Du lịch.',
+    y2025: { ds: '872 xe', dt: '548 tỷ', ln: '13,0 tỷ' },
+    y2026: { ds: '1.117 xe', dt: '672 tỷ', ln: '15,9 tỷ' },
+    t1_2027: { ds: '118 xe', dt: '68 tỷ', ln: '1,5 tỷ' },
+    y2027: { ds: '1.289 xe', dt: '747 tỷ', ln: '17,0 tỷ', detail: 'Kia/Mazda: 619 tỷ • Tải nhẹ: 65 tỷ • DVPT KM: 61,9 tỷ • DVPT Tải nhẹ: 1,4 tỷ' }
   },
   {
     id: 'sr-hn',
-    name: '3. Showroom Hưng Nguyên',
+    name: '3. SR Hưng Nguyên (Kia, Mazda; Tải, Bus)',
     brands: 'Kia, Mazda, Tải, Bus',
-    direction: 'Phát triển kinh doanh xe tải, bus, đầu kéo, sơ mi rơ moóc; phát huy vai trò xưởng dịch vụ trung tâm xe tải, bus.'
+    direction: 'Tập trung bán xe Tải Trung, TN-ĐK và Bus; tăng DS Kia/Mazda phổ thông phía Tây Nam; xây dựng Xưởng Trung tâm xe tải Bus; rà soát phương án cho thuê/KDVT diện tích chưa sử dụng.',
+    y2025: { ds: '676 xe', dt: '637 tỷ', ln: '8,6 tỷ' },
+    y2026: { ds: '715 xe', dt: '630 tỷ', ln: '4,5 tỷ' },
+    t1_2027: { ds: '69 xe', dt: '64 tỷ', ln: '0,4 tỷ' },
+    y2027: { ds: '878 xe', dt: '751 tỷ', ln: '5,6 tỷ', detail: 'Kia/Mazda: 205 tỷ • Tải/Bus: 511 tỷ • DVPT KM: 7,9 tỷ • DVPT TB: 26,6 tỷ' }
   },
   {
     id: 'sr-dc',
-    name: '4. Showroom Diễn Châu',
+    name: '4. SR Diễn Châu (Kia, Mazda; Tải)',
     brands: 'Kia, Mazda, Tải',
-    direction: 'Gia tăng khả năng khai thác thị trường khu vực; kiện toàn đội ngũ quản lý, TVBH, KTV; nâng cao hiệu quả kinh doanh và DVPT.'
+    direction: 'Tăng DS Kia/Mazda phổ thông và xe Tải phía Tây Bắc; tăng DT DVPT trên 2,5 tỷ/tháng; triển khai bán lẻ PT cho khách ở xa; kiện toàn đội ngũ quản lý, TVBH, KTV.',
+    y2025: { ds: '634 xe', dt: '393 tỷ', ln: '4,7 tỷ' },
+    y2026: { ds: '821 xe', dt: '462 tỷ', ln: '6,2 tỷ' },
+    t1_2027: { ds: '81 xe', dt: '44 tỷ', ln: '0,5 tỷ' },
+    y2027: { ds: '922 xe', dt: '510 tỷ', ln: '7,1 tỷ', detail: 'Kia/Mazda: 420 tỷ • Tải: 59 tỷ • DVPT KM: 30,1 tỷ • DVPT Tải: 1,5 tỷ' }
   }
 ];
 
@@ -340,7 +368,7 @@ export const ROADMAP_2027 = [
   {
     quarter: 'Quý I',
     title: 'Kiện toàn và thiết lập nền tảng quản trị',
-    desc: 'Hoàn thiện tổ chức nhân sự, phân giao KPI, xây dựng kế hoạch hành động, chuẩn hóa hệ thống báo cáo và quản trị thị trường.'
+    desc: 'Hoàn thiện tổ chức nhân sự (đạt 306 NS), đạt mốc 985 xe / DT 640 tỷ / LN 6,3 tỷ, chuẩn hóa hệ thống báo cáo và quản trị thị trường.'
   },
   {
     quarter: 'Quý II',
@@ -355,6 +383,6 @@ export const ROADMAP_2027 = [
   {
     quarter: 'Quý IV',
     title: 'Hoàn thành mục tiêu và chuẩn bị năm 2028',
-    desc: 'Tập trung hoàn thành cam kết kinh doanh, lợi nhuận, thu hồi công nợ, đánh giá nhân sự và xây dựng kế hoạch năm tiếp theo.'
+    desc: 'Hoàn thành cam kết 4.611 xe, doanh thu 3.045 tỷ, lợi nhuận 33,8 tỷ, thu hồi công nợ và xây dựng kế hoạch năm tiếp theo.'
   }
 ];

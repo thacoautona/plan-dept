@@ -8,29 +8,24 @@ import {
   Car,
   Truck,
   Wrench,
-  Calendar
+  Calendar,
+  Users
 } from 'lucide-react';
 import {
-  WeeklyReportData,
-  SHOWROOMS,
-  ShowroomId,
-  sumVehicleBrand,
-  sumVehicleSegment,
-  sumServicePlan,
-  calcPct,
-  VehicleRowMetrics,
-  ServiceRowMetrics
+  DecPlanData,
+  sumDecVehicles,
+  calcPct
 } from '../../data/weeklyPlanData';
 import { AppIcon } from '../AppIcon';
 
 interface PlanningViewProps {
-  report: WeeklyReportData;
-  onUpdateReport: (updated: WeeklyReportData) => void;
+  report: DecPlanData;
+  onUpdateReport: (updated: DecPlanData) => void;
   onResetReport: () => void;
   isAdmin: boolean;
 }
 
-type SegmentFilter = 'ALL' | 'PC' | 'CV' | 'DVPT';
+type SegmentFilter = 'ALL' | 'DL' | 'TB' | 'DVPT' | 'HR';
 type PlanViewMode = 'visual' | 'table';
 
 export const PlanningView: React.FC<PlanningViewProps> = ({
@@ -41,86 +36,37 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<PlanViewMode>('visual');
   const [segmentFilter, setSegmentFilter] = useState<SegmentFilter>('ALL');
-  const [showroomFilter, setShowroomFilter] = useState<'ALL' | ShowroomId>('ALL');
   const [isEditing, setIsEditing] = useState(false);
 
-  const pcTotal = sumVehicleSegment(
-    report.vehicles,
-    'PC',
-    showroomFilter === 'ALL' ? undefined : showroomFilter
-  );
-  const cvTotal = sumVehicleSegment(
-    report.vehicles,
-    'CV',
-    showroomFilter === 'ALL' ? undefined : showroomFilter
-  );
-
+  const dlTotal = sumDecVehicles(report.vehicles, 'DL');
+  const tbTotal = sumDecVehicles(report.vehicles, 'TB');
   const dvptDl = report.services[0];
   const dvptTb = report.services[1];
 
-  const dvptDlMetrics =
-    showroomFilter === 'ALL' ? sumServicePlan(dvptDl) : dvptDl.byShowroom[showroomFilter];
-  const dvptTbMetrics =
-    showroomFilter === 'ALL' ? sumServicePlan(dvptTb) : dvptTb.byShowroom[showroomFilter];
-
-  const handleVehicleCellChange = (
-    brandId: string,
-    srId: ShowroomId,
-    field: keyof VehicleRowMetrics,
-    val: string
-  ) => {
-    const num = Number(val) || 0;
-    const updated: WeeklyReportData = {
+  const handleVehicleActualChange = (id: string, val: string) => {
+    const num = Math.max(0, Number(val) || 0);
+    onUpdateReport({
       ...report,
       updatedAt: new Date().toLocaleDateString('vi-VN'),
-      vehicles: report.vehicles.map((v) =>
-        v.id === brandId
-          ? {
-              ...v,
-              byShowroom: {
-                ...v.byShowroom,
-                [srId]: {
-                  ...v.byShowroom[srId],
-                  [field]: num
-                }
-              }
-            }
-          : v
-      )
-    };
-    onUpdateReport(updated);
+      vehicles: report.vehicles.map((v) => (v.id === id ? { ...v, thT12: num } : v))
+    });
   };
 
-  const handleServiceCellChange = (
-    srvId: string,
-    srId: ShowroomId,
-    field: keyof ServiceRowMetrics,
-    val: string
-  ) => {
-    const num = Number(val) || 0;
-    const updated: WeeklyReportData = {
+  const handleServiceActualChange = (id: string, val: string) => {
+    const num = Math.max(0, Number(val) || 0);
+    onUpdateReport({
       ...report,
       updatedAt: new Date().toLocaleDateString('vi-VN'),
-      services: report.services.map((s) =>
-        s.id === srvId
-          ? {
-              ...s,
-              byShowroom: {
-                ...s.byShowroom,
-                [srId]: {
-                  ...s.byShowroom[srId],
-                  [field]: num
-                }
-              }
-            }
-          : s
-      )
-    };
-    onUpdateReport(updated);
+      services: report.services.map((s) => (s.id === id ? { ...s, thT12: num } : s))
+    });
   };
 
-  const pcVehicles = report.vehicles.filter((v) => v.segment === 'PC');
-  const cvVehicles = report.vehicles.filter((v) => v.segment === 'CV');
+  const dlVehicles = report.vehicles.filter((v) => v.segment === 'DL');
+  const tbVehicles = report.vehicles.filter((v) => v.segment === 'TB');
+
+  const totalHrCurrent = report.hrPlan.reduce((s, r) => s + r.current, 0);
+  const totalHrRecruit = report.hrPlan.reduce((s, r) => s + r.recruitT12, 0);
+  const totalHrProjected = report.hrPlan.reduce((s, r) => s + r.projectedEndDec, 0);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 pb-10">
@@ -132,7 +78,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-[#111827] dark:text-white">
-              Quản trị Kế hoạch — Lũy kế Thực hiện Tuần
+              Quản trị Kế hoạch — Tháng 12/2026
             </h1>
             <p className="text-xs text-[#787774] dark:text-[#9B9A97] mt-0.5 flex items-center gap-2 flex-wrap">
               <Calendar className="w-3.5 h-3.5" />
@@ -146,7 +92,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
               ) : (
                 <strong className="text-gray-700 dark:text-gray-200">{report.reportTitle}</strong>
               )}
-              <span>• Cập nhật: {report.updatedAt} • Đồng bộ trực tiếp với Tổng quan Điều hành</span>
+              <span>• Cập nhật: {report.updatedAt} • Đồng bộ trực tiếp với Tổng quan</span>
             </p>
           </div>
         </div>
@@ -174,7 +120,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
               }`}
             >
               <Table2 className="w-3.5 h-3.5" />
-              Bảng Tổng hợp
+              Bảng Chi tiết Tài chính
             </button>
           </div>
 
@@ -197,7 +143,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                   </>
                 ) : (
                   <>
-                    <Edit3 className="w-3.5 h-3.5" /> Nhập số liệu tuần
+                    <Edit3 className="w-3.5 h-3.5" /> Nhập thực hiện tuần T12
                   </>
                 )}
               </button>
@@ -206,7 +152,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 <button
                   onClick={onResetReport}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                  title="Khôi phục số liệu mẫu ban đầu"
+                  title="Khôi phục số liệu gốc T12/2026"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Khôi phục
                 </button>
@@ -218,237 +164,188 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
 
       {/* 4 Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* PC Summary */}
+        {/* Xe Du lịch */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span className="font-semibold">Xe Du lịch</span>
+            <span className="font-semibold">Xe Du lịch (T12/2026)</span>
             <Car className="w-4 h-4 text-[#004B87] dark:text-blue-400" />
           </div>
           <div className="flex items-baseline justify-between">
             <div className="text-2xl font-bold text-[#111827] dark:text-white">
-              {pcTotal.xhdTh} <span className="text-xs font-normal text-gray-400">/ {pcTotal.xhdCt} XHĐ</span>
+              {dlTotal.thT12} <span className="text-xs font-normal text-gray-400">/ {dlTotal.khT12} xe</span>
             </div>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#004B87] dark:text-blue-300">
-              {calcPct(pcTotal.xhdTh, pcTotal.xhdCt)}%
+              {calcPct(dlTotal.thT12, dlTotal.khT12)}% KH
             </span>
           </div>
           <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-[#004B87] dark:bg-blue-500 h-1.5 rounded-full"
-              style={{ width: `${Math.min(calcPct(pcTotal.xhdTh, pcTotal.xhdCt), 100)}%` }}
+              style={{ width: `${Math.min(calcPct(dlTotal.thT12, dlTotal.khT12), 100)}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>KHĐ: <strong>{pcTotal.khd}</strong> • T10: {pcTotal.thPrevMonth}</span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">Tồn: {pcTotal.hdTon} HĐ</span>
+            <span>DT KH: <strong>{dlTotal.revenuePlan} tỷ</strong></span>
+            <span>LNTT KH: <strong className="text-emerald-600 dark:text-emerald-400">{dlTotal.profitPlan} tỷ</strong></span>
           </div>
         </div>
 
-        {/* CV Summary */}
+        {/* Xe Tải Bus */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span className="font-semibold">Xe Tải Bus</span>
+            <span className="font-semibold">Xe Tải Bus (T12/2026)</span>
             <Truck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="flex items-baseline justify-between">
             <div className="text-2xl font-bold text-[#111827] dark:text-white">
-              {cvTotal.xhdTh} <span className="text-xs font-normal text-gray-400">/ {cvTotal.xhdCt} XHĐ</span>
+              {tbTotal.thT12} <span className="text-xs font-normal text-gray-400">/ {tbTotal.khT12} xe</span>
             </div>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
-              {calcPct(cvTotal.xhdTh, cvTotal.xhdCt)}%
+              {calcPct(tbTotal.thT12, tbTotal.khT12)}% KH
             </span>
           </div>
           <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-emerald-600 h-1.5 rounded-full"
-              style={{ width: `${Math.min(calcPct(cvTotal.xhdTh, cvTotal.xhdCt), 100)}%` }}
+              style={{ width: `${Math.min(calcPct(tbTotal.thT12, tbTotal.khT12), 100)}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>KHĐ: <strong>{cvTotal.khd}</strong> • T10: {cvTotal.thPrevMonth}</span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">Tồn: {cvTotal.hdTon} HĐ</span>
+            <span>DT KH: <strong>{tbTotal.revenuePlan} tỷ</strong></span>
+            <span>LNTT KH: <strong className="text-emerald-600 dark:text-emerald-400">{tbTotal.profitPlan} tỷ</strong></span>
           </div>
         </div>
 
-        {/* DVPT DL Summary */}
+        {/* DVPT Xe Du lịch */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span className="font-semibold">DT DVPT Xe Du lịch</span>
+            <span className="font-semibold">DVPT Xe Du lịch (T12/2026)</span>
             <Wrench className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="flex items-baseline justify-between">
             <div className="text-2xl font-bold text-[#111827] dark:text-white">
-              {dvptDlMetrics.th.toFixed(2)} <span className="text-xs font-normal text-gray-400">/ {dvptDlMetrics.ct.toFixed(1)} tỷ</span>
+              {dvptDl.thT12.toFixed(2)} <span className="text-xs font-normal text-gray-400">/ {dvptDl.khT12} tỷ</span>
             </div>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300">
-              {calcPct(dvptDlMetrics.th, dvptDlMetrics.ct)}%
+              {calcPct(dvptDl.thT12, dvptDl.khT12)}% KH
             </span>
           </div>
           <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-purple-600 h-1.5 rounded-full"
-              style={{ width: `${Math.min(calcPct(dvptDlMetrics.th, dvptDlMetrics.ct), 100)}%` }}
+              style={{ width: `${Math.min(calcPct(dvptDl.thT12, dvptDl.khT12), 100)}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>TH T10: {dvptDlMetrics.thPrevMonth.toFixed(1)} tỷ</span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">Tồn: {dvptDlMetrics.dtTon.toFixed(2)} tỷ</span>
+            <span>Hòa vốn: {dvptDl.breakEven} tỷ</span>
+            <span>LNTT KH: <strong className="text-emerald-600 dark:text-emerald-400">{dvptDl.profitPlan} tỷ</strong></span>
           </div>
         </div>
 
-        {/* DVPT TB Summary */}
+        {/* DVPT Xe Tải Bus */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span className="font-semibold">DT DVPT Xe Tải, Bus</span>
+            <span className="font-semibold">DVPT Xe Tải Bus (T12/2026)</span>
             <Wrench className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="flex items-baseline justify-between">
             <div className="text-2xl font-bold text-[#111827] dark:text-white">
-              {dvptTbMetrics.th.toFixed(2)} <span className="text-xs font-normal text-gray-400">/ {dvptTbMetrics.ct.toFixed(1)} tỷ</span>
+              {dvptTb.thT12.toFixed(2)} <span className="text-xs font-normal text-gray-400">/ {dvptTb.khT12} tỷ</span>
             </div>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
-              {dvptTbMetrics.ct > 0 ? ((dvptTbMetrics.th / dvptTbMetrics.ct) * 100).toFixed(1) : 0}%
+              {calcPct(dvptTb.thT12, dvptTb.khT12)}% KH
             </span>
           </div>
           <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-amber-500 h-1.5 rounded-full"
-              style={{ width: `${Math.min(calcPct(dvptTbMetrics.th, dvptTbMetrics.ct), 100)}%` }}
+              style={{ width: `${Math.min(calcPct(dvptTb.thT12, dvptTb.khT12), 100)}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>TH T10: {dvptTbMetrics.thPrevMonth.toFixed(1)} tỷ</span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">Tồn: {dvptTbMetrics.dtTon.toFixed(2)} tỷ</span>
+            <span>Hòa vốn: {dvptTb.breakEven} tỷ</span>
+            <span>LNTT KH: <strong className="text-emerald-600 dark:text-emerald-400">{dvptTb.profitPlan} tỷ</strong></span>
           </div>
         </div>
       </div>
 
-      {/* Filters Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Segment Filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {[
-            { id: 'ALL' as SegmentFilter, label: 'Tất cả mảng' },
-            { id: 'PC' as SegmentFilter, label: 'Xe Du lịch (7)' },
-            { id: 'CV' as SegmentFilter, label: 'Xe Tải Bus (4)' },
-            { id: 'DVPT' as SegmentFilter, label: 'Dịch vụ Phụ tùng (2)' }
-          ].map((seg) => (
-            <button
-              key={seg.id}
-              onClick={() => setSegmentFilter(seg.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                segmentFilter === seg.id
-                  ? 'bg-[#004B87] text-white border-[#004B87]'
-                  : 'bg-white dark:bg-[#202020] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-300'
-              }`}
-            >
-              {seg.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Showroom Filter */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+      {/* Segment Filter */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {[
+          { id: 'ALL' as SegmentFilter, label: 'Tất cả mảng' },
+          { id: 'DL' as SegmentFilter, label: 'Xe Du lịch (4)' },
+          { id: 'TB' as SegmentFilter, label: 'Xe Tải Bus (2)' },
+          { id: 'DVPT' as SegmentFilter, label: 'Dịch vụ Phụ tùng (2)' },
+          { id: 'HR' as SegmentFilter, label: 'Nhân sự T12/2026' }
+        ].map((seg) => (
           <button
-            onClick={() => setShowroomFilter('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
-              showroomFilter === 'ALL'
-                ? 'bg-gray-800 text-white border-gray-800 dark:bg-blue-600 dark:border-blue-600'
-                : 'bg-white dark:bg-[#202020] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700'
+            key={seg.id}
+            onClick={() => setSegmentFilter(seg.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              segmentFilter === seg.id
+                ? 'bg-[#004B87] text-white border-[#004B87]'
+                : 'bg-white dark:bg-[#202020] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-300'
             }`}
           >
-            Toàn Công ty
+            {seg.label}
           </button>
-          {SHOWROOMS.map((sr) => (
-            <button
-              key={sr.id}
-              onClick={() => setShowroomFilter(sr.id)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
-                showroomFilter === sr.id
-                  ? 'bg-gray-800 text-white border-gray-800 dark:bg-blue-600 dark:border-blue-600'
-                  : 'bg-white dark:bg-[#202020] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700'
-              }`}
-            >
-              {sr.shortName}
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
 
       {/* VIEW MODE 1: VISUAL CARDS */}
       {viewMode === 'visual' && (
         <div className="space-y-6">
-          {(segmentFilter === 'ALL' || segmentFilter === 'PC') && (
+          {(segmentFilter === 'ALL' || segmentFilter === 'DL') && (
             <div className="space-y-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#004B87] dark:text-blue-400">
-                1. Kinh doanh Xe Du lịch
+                1. Kế hoạch Kinh doanh Xe Du lịch — Tháng 12/2026
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {pcVehicles.map((brand) => {
-                  const m =
-                    showroomFilter === 'ALL'
-                      ? sumVehicleBrand(brand)
-                      : brand.byShowroom[showroomFilter];
-                  const pct = calcPct(m.xhdTh, m.xhdCt);
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                {dlVehicles.map((v) => {
+                  const pct = calcPct(v.thT12, v.khT12);
                   return (
                     <div
-                      key={brand.id}
+                      key={v.id}
                       className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-[#111827] dark:text-white">
-                          {brand.name}
-                        </span>
-                        <span
-                          className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                            pct >= 50
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              : pct > 0
-                              ? 'bg-blue-50 text-[#004B87] dark:bg-blue-950/40 dark:text-blue-300'
-                              : 'bg-gray-100 text-gray-500 dark:bg-gray-800'
-                          }`}
-                        >
-                          {pct}% CT
+                        <span className="text-sm font-bold text-[#111827] dark:text-white">{v.name}</span>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#004B87] dark:bg-blue-950/40 dark:text-blue-300">
+                          {pct}% KH
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-4 gap-2 text-center py-2 rounded-xl bg-[#F7F6F3] dark:bg-[#262626] text-xs">
+                      <div className="grid grid-cols-3 gap-2 text-center py-2 rounded-xl bg-[#F7F6F3] dark:bg-[#262626] text-xs">
                         <div>
-                          <div className="text-[10px] text-gray-400">TH T10</div>
-                          <div className="font-bold text-gray-700 dark:text-gray-200">{m.thPrevMonth}</div>
+                          <div className="text-[10px] text-gray-400">TH T11</div>
+                          <div className="font-bold text-gray-700 dark:text-gray-200">{v.thT11}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-gray-400">KHĐ</div>
-                          <div className="font-bold text-gray-700 dark:text-gray-200">{m.khd}</div>
+                          <div className="text-[10px] text-gray-400">KH T12</div>
+                          <div className="font-bold text-[#004B87] dark:text-blue-400">{v.khT12}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-gray-400">XHĐ (TH/CT)</div>
-                          <div className="font-bold text-[#004B87] dark:text-blue-400">
-                            {m.xhdTh}/{m.xhdCt}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[10px] text-gray-400">HĐ Tồn</div>
-                          <div className="font-bold text-amber-600 dark:text-amber-400">{m.hdTon}</div>
+                          <div className="text-[10px] text-gray-400">TH T12</div>
+                          <div className="font-bold text-emerald-600 dark:text-emerald-400">{v.thT12}</div>
                         </div>
                       </div>
 
-                      {showroomFilter === 'ALL' && (
-                        <div className="space-y-1 text-[11px]">
-                          {SHOWROOMS.map((sr) => {
-                            const sm = brand.byShowroom[sr.id];
-                            if (sm.xhdCt === 0 && sm.khd === 0 && sm.thPrevMonth === 0) return null;
-                            return (
-                              <div key={sr.id} className="flex items-center justify-between text-gray-600 dark:text-gray-300">
-                                <span>{sr.shortName}</span>
-                                <span className="font-mono">
-                                  XHĐ: <strong>{sm.xhdTh}/{sm.xhdCt}</strong> ({calcPct(sm.xhdTh, sm.xhdCt)}%) • Tồn: {sm.hdTon}
-                                </span>
-                              </div>
-                            );
-                          })}
+                      <div className="space-y-1 text-[11px] text-gray-600 dark:text-gray-300">
+                        <div className="flex justify-between">
+                          <span>Doanh thu thuần KH:</span>
+                          <strong className="font-mono">{v.revenuePlan} tỷ</strong>
                         </div>
-                      )}
+                        <div className="flex justify-between">
+                          <span>LNTT KH:</span>
+                          <strong className={`font-mono ${v.profitPlan < 0 ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            {v.profitPlan} tỷ
+                          </strong>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Điểm hòa vốn:</span>
+                          <strong className="font-mono">{v.breakEven} xe</strong>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -456,69 +353,50 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             </div>
           )}
 
-          {(segmentFilter === 'ALL' || segmentFilter === 'CV') && (
+          {(segmentFilter === 'ALL' || segmentFilter === 'TB') && (
             <div className="space-y-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                2. Kinh doanh Xe Tải Bus
+                2. Kế hoạch Kinh doanh Xe Tải Bus — Tháng 12/2026
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {cvVehicles.map((brand) => {
-                  const m =
-                    showroomFilter === 'ALL'
-                      ? sumVehicleBrand(brand)
-                      : brand.byShowroom[showroomFilter];
-                  const pct = calcPct(m.xhdTh, m.xhdCt);
+                {tbVehicles.map((v) => {
+                  const pct = calcPct(v.thT12, v.khT12);
                   return (
                     <div
-                      key={brand.id}
+                      key={v.id}
                       className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-[#111827] dark:text-white">
-                          {brand.name}
-                        </span>
+                        <span className="text-sm font-bold text-[#111827] dark:text-white">{v.name}</span>
                         <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          {pct}% CT
+                          {pct}% KH
                         </span>
                       </div>
 
                       <div className="grid grid-cols-4 gap-2 text-center py-2 rounded-xl bg-[#F7F6F3] dark:bg-[#262626] text-xs">
                         <div>
                           <div className="text-[10px] text-gray-400">TH T10</div>
-                          <div className="font-bold text-gray-700 dark:text-gray-200">{m.thPrevMonth}</div>
+                          <div className="font-bold text-gray-700 dark:text-gray-200">{v.thT10}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-gray-400">KHĐ</div>
-                          <div className="font-bold text-gray-700 dark:text-gray-200">{m.khd}</div>
+                          <div className="text-[10px] text-gray-400">TH T11</div>
+                          <div className="font-bold text-gray-700 dark:text-gray-200">{v.thT11}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-gray-400">XHĐ (TH/CT)</div>
-                          <div className="font-bold text-emerald-700 dark:text-emerald-400">
-                            {m.xhdTh}/{m.xhdCt}
-                          </div>
+                          <div className="text-[10px] text-gray-400">KH T12</div>
+                          <div className="font-bold text-emerald-700 dark:text-emerald-400">{v.khT12}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-gray-400">HĐ Tồn</div>
-                          <div className="font-bold text-amber-600 dark:text-amber-400">{m.hdTon}</div>
+                          <div className="text-[10px] text-gray-400">TH T12</div>
+                          <div className="font-bold text-[#004B87] dark:text-blue-400">{v.thT12}</div>
                         </div>
                       </div>
 
-                      {showroomFilter === 'ALL' && (
-                        <div className="space-y-1 text-[11px]">
-                          {SHOWROOMS.map((sr) => {
-                            const sm = brand.byShowroom[sr.id];
-                            if (sm.xhdCt === 0 && sm.khd === 0 && sm.thPrevMonth === 0) return null;
-                            return (
-                              <div key={sr.id} className="flex items-center justify-between text-gray-600 dark:text-gray-300">
-                                <span>{sr.shortName}</span>
-                                <span className="font-mono">
-                                  XHĐ: <strong>{sm.xhdTh}/{sm.xhdCt}</strong> ({calcPct(sm.xhdTh, sm.xhdCt)}%) • Tồn: {sm.hdTon}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                      <div className="flex items-center justify-between text-[11px] text-gray-600 dark:text-gray-300">
+                        <span>DT thuần KH: <strong>{v.revenuePlan} tỷ</strong></span>
+                        <span>LNTT KH: <strong>{v.profitPlan} tỷ</strong></span>
+                        <span>Hòa vốn: <strong>{v.breakEven} xe</strong></span>
+                      </div>
                     </div>
                   );
                 })}
@@ -529,47 +407,48 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
           {(segmentFilter === 'ALL' || segmentFilter === 'DVPT') && (
             <div className="space-y-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                3. Doanh thu Dịch vụ Phụ tùng (tỷ đồng)
+                3. Kế hoạch Dịch vụ Phụ tùng (tỷ đồng) — Tháng 12/2026
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {report.services.map((srv) => {
-                  const m =
-                    showroomFilter === 'ALL'
-                      ? sumServicePlan(srv)
-                      : srv.byShowroom[showroomFilter];
-                  const pct = m.ct > 0 ? ((m.th / m.ct) * 100).toFixed(1) : '0';
+                  const pct = calcPct(srv.thT12, srv.khT12);
                   return (
                     <div
                       key={srv.id}
                       className="p-4 rounded-2xl bg-white dark:bg-[#202020] border border-[#E9E9E7] dark:border-[#2F2F2F] shadow-2xs space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-[#111827] dark:text-white">
-                          {srv.name}
-                        </span>
+                        <span className="text-sm font-bold text-[#111827] dark:text-white">{srv.name}</span>
                         <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
-                          {pct}% CT
+                          {pct}% KH
                         </span>
                       </div>
-                      <div className="space-y-1.5 text-xs">
-                        {SHOWROOMS.filter((sr) => showroomFilter === 'ALL' || showroomFilter === sr.id).map((sr) => {
-                          const sm = srv.byShowroom[sr.id];
-                          if (sm.ct === 0 && sm.th === 0 && sm.thPrevMonth === 0) return null;
-                          const srPct = sm.ct > 0 ? ((sm.th / sm.ct) * 100).toFixed(1) : '0';
-                          return (
-                            <div
-                              key={sr.id}
-                              className="p-2 rounded-lg bg-[#F7F6F3] dark:bg-[#262626] flex items-center justify-between"
-                            >
-                              <span className="font-medium text-gray-700 dark:text-gray-200">
-                                {sr.workshopName}
-                              </span>
-                              <span className="font-mono text-[11px] text-gray-600 dark:text-gray-300">
-                                TH: <strong>{sm.th}</strong>/{sm.ct} tỷ ({srPct}%) • Tồn: {sm.dtTon} tỷ
-                              </span>
-                            </div>
-                          );
-                        })}
+                      <div className="grid grid-cols-3 gap-2 text-center py-2 rounded-xl bg-[#F7F6F3] dark:bg-[#262626] text-xs">
+                        <div>
+                          <div className="text-[10px] text-gray-400">TH T11</div>
+                          <div className="font-bold text-gray-700 dark:text-gray-200">{srv.thT11} tỷ</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-gray-400">KH T12</div>
+                          <div className="font-bold text-purple-700 dark:text-purple-400">{srv.khT12} tỷ</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-gray-400">TH T12</div>
+                          <div className="font-bold text-[#004B87] dark:text-blue-400">{srv.thT12} tỷ</div>
+                        </div>
+                      </div>
+                      <div className="space-y-1 text-[11px]">
+                        {srv.breakdown.map((b, i) => (
+                          <div key={i} className="flex justify-between text-gray-600 dark:text-gray-300">
+                            <span>• {b.label}</span>
+                            <span className="font-mono font-semibold">{b.khT12} tỷ</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="pt-2 border-t border-gray-100 dark:border-gray-800 flex justify-between text-[11px] text-gray-500">
+                        <span>DTHH KH: <strong>{srv.commissionPlan} tỷ</strong></span>
+                        <span>LNTT KH: <strong className="text-emerald-600 dark:text-emerald-400">{srv.profitPlan} tỷ</strong></span>
+                        <span>Hòa vốn: <strong>{srv.breakEven} tỷ</strong></span>
                       </div>
                     </div>
                   );
@@ -577,197 +456,169 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
               </div>
             </div>
           )}
+
+          {(segmentFilter === 'ALL' || segmentFilter === 'HR') && (
+            <div className="space-y-3">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#004B87] dark:text-blue-400" />
+                4. Kế hoạch Nhân sự Tháng 12/2026
+              </h2>
+              <div className="bg-white dark:bg-[#202020] rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-hidden shadow-2xs">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#F7F6F3] dark:bg-[#252525] border-b border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 uppercase">
+                      <th className="py-2.5 px-4">Bộ phận</th>
+                      <th className="py-2.5 px-3 text-center">NS hiện hữu</th>
+                      <th className="py-2.5 px-3 text-center">Tuyển T12/2026</th>
+                      <th className="py-2.5 px-3 text-center">Dự kiến 31/12/2026</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {report.hrPlan.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="py-2.5 px-4 font-medium text-gray-800 dark:text-gray-200">{row.group}</td>
+                        <td className="py-2.5 px-3 text-center font-mono">{row.current}</td>
+                        <td className="py-2.5 px-3 text-center font-mono text-[#004B87] dark:text-blue-400 font-semibold">
+                          +{row.recruitT12}
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-mono font-bold">{row.projectedEndDec}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-blue-50/50 dark:bg-blue-950/30 font-bold">
+                      <td className="py-2.5 px-4">TỔNG TOÀN CÔNG TY</td>
+                      <td className="py-2.5 px-3 text-center font-mono">{totalHrCurrent}</td>
+                      <td className="py-2.5 px-3 text-center font-mono text-[#004B87] dark:text-blue-400">+{totalHrRecruit}</td>
+                      <td className="py-2.5 px-3 text-center font-mono">{totalHrProjected}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* VIEW MODE 2: EXCEL-STYLE SUMMARY TABLES (AND INLINE EDIT FOR ADMIN) */}
+      {/* VIEW MODE 2: DETAILED FINANCIAL & EXECUTION TABLE */}
       {viewMode === 'table' && (
         <div className="space-y-6">
-          {/* Vehicle Tables (PC + CV) */}
-          {(segmentFilter === 'ALL' || segmentFilter === 'PC' || segmentFilter === 'CV') && (
-            <div className="space-y-6">
-              {(segmentFilter === 'ALL' || segmentFilter === 'PC' ? pcVehicles : [])
-                .concat(segmentFilter === 'ALL' || segmentFilter === 'CV' ? cvVehicles : [])
-                .map((brand) => {
-                  const total = sumVehicleBrand(brand);
-                  return (
-                    <div
-                      key={brand.id}
-                      className="bg-white dark:bg-[#202020] rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-hidden shadow-2xs"
-                    >
-                      <div className="px-4 py-2.5 bg-[#FFFCD5]/70 dark:bg-[#2A2818] border-b border-[#E9E9E7] dark:border-[#333] flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#111827] dark:text-white">
-                          {brand.name} ({brand.segment === 'PC' ? 'Xe Du lịch' : 'Xe Tải & Bus'})
-                        </span>
-                        <span className="text-[11px] font-semibold text-[#004B87] dark:text-blue-400">
-                          Tổng XHĐ: {total.xhdTh}/{total.xhdCt} ({calcPct(total.xhdTh, total.xhdCt)}%)
-                        </span>
-                      </div>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-xs text-center border-collapse">
-                          <thead>
-                            <tr className="bg-[#F7F6F3] dark:bg-[#252525] border-b border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
-                              <th className="py-2 px-3 text-left">ĐƠN VỊ</th>
-                              <th className="py-2 px-2">TH tháng 10</th>
-                              <th className="py-2 px-2">KHĐ</th>
-                              <th className="py-2 px-2">XHĐ - CT</th>
-                              <th className="py-2 px-2 text-[#004B87] dark:text-blue-400">XHĐ - TH</th>
-                              <th className="py-2 px-2">% TH</th>
-                              <th className="py-2 px-2">HĐ tồn chưa XHĐ</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                            {SHOWROOMS.map((sr) => {
-                              const m = brand.byShowroom[sr.id];
-                              return (
-                                <tr key={sr.id} className="hover:bg-gray-50/60 dark:hover:bg-[#262626]">
-                                  <td className="py-2 px-3 text-left font-medium text-gray-700 dark:text-gray-200">
-                                    {sr.name}
-                                  </td>
-                                  {(['thPrevMonth', 'khd', 'xhdCt', 'xhdTh'] as const).map((field) => (
-                                    <td key={field} className="py-1.5 px-2">
-                                      {isEditing ? (
-                                        <input
-                                          type="number"
-                                          value={m[field]}
-                                          onChange={(e) =>
-                                            handleVehicleCellChange(brand.id, sr.id, field, e.target.value)
-                                          }
-                                          className="w-14 text-center px-1 py-0.5 rounded bg-blue-50/50 dark:bg-[#2A2A2A] border border-blue-200 dark:border-gray-600"
-                                        />
-                                      ) : (
-                                        <span className={field === 'xhdTh' ? 'font-bold text-[#004B87] dark:text-blue-400' : ''}>
-                                          {m[field] || ''}
-                                        </span>
-                                      )}
-                                    </td>
-                                  ))}
-                                  <td className="py-2 px-2 font-semibold">{calcPct(m.xhdTh, m.xhdCt)}%</td>
-                                  <td className="py-1.5 px-2">
-                                    {isEditing ? (
-                                      <input
-                                        type="number"
-                                        value={m.hdTon}
-                                        onChange={(e) =>
-                                          handleVehicleCellChange(brand.id, sr.id, 'hdTon', e.target.value)
-                                        }
-                                        className="w-14 text-center px-1 py-0.5 rounded bg-blue-50/50 dark:bg-[#2A2A2A] border border-blue-200 dark:border-gray-600"
-                                      />
-                                    ) : (
-                                      <span>{m.hdTon || ''}</span>
-                                    )}
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                            <tr className="bg-[#E1FFFF]/50 dark:bg-blue-950/30 font-bold text-gray-900 dark:text-white">
-                              <td className="py-2 px-3 text-left">Công ty THACO AUTO NGHỆ AN</td>
-                              <td className="py-2 px-2">{total.thPrevMonth}</td>
-                              <td className="py-2 px-2">{total.khd}</td>
-                              <td className="py-2 px-2">{total.xhdCt}</td>
-                              <td className="py-2 px-2 text-[#004B87] dark:text-blue-400">{total.xhdTh}</td>
-                              <td className="py-2 px-2">{calcPct(total.xhdTh, total.xhdCt)}%</td>
-                              <td className="py-2 px-2">{total.hdTon}</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  );
-                })}
+          {(segmentFilter === 'ALL' || segmentFilter === 'DL' || segmentFilter === 'TB') && (
+            <div className="bg-white dark:bg-[#202020] rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-hidden shadow-2xs">
+              <div className="px-4 py-2.5 bg-[#FFFCD5]/70 dark:bg-[#2A2818] border-b border-[#E9E9E7] dark:border-[#333] flex items-center justify-between">
+                <span className="text-xs font-bold text-[#111827] dark:text-white">
+                  KẾ HOẠCH KINH DOANH XE THÁNG 12/2026 (Đvt: xe / tỷ đồng)
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-center border-collapse">
+                  <thead>
+                    <tr className="bg-[#F7F6F3] dark:bg-[#252525] border-b border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                      <th className="py-2.5 px-3 text-left">Thương hiệu / Mảng</th>
+                      <th className="py-2.5 px-2">TH T10</th>
+                      <th className="py-2.5 px-2">TH T11</th>
+                      <th className="py-2.5 px-2 text-[#004B87] dark:text-blue-400">KH T12</th>
+                      <th className="py-2.5 px-2 text-emerald-700 dark:text-emerald-400">TH T12 (Tuần)</th>
+                      <th className="py-2.5 px-2">% KH</th>
+                      <th className="py-2.5 px-2">DT thuần KH</th>
+                      <th className="py-2.5 px-2">DTHHCL KH</th>
+                      <th className="py-2.5 px-2">CPHĐ KH</th>
+                      <th className="py-2.5 px-2">LNTT KH</th>
+                      <th className="py-2.5 px-2">Hòa vốn</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {report.vehicles
+                      .filter((v) => segmentFilter === 'ALL' || v.segment === segmentFilter)
+                      .map((v) => (
+                        <tr key={v.id} className="hover:bg-gray-50/70 dark:hover:bg-[#262626]">
+                          <td className="py-2 px-3 text-left font-bold text-gray-900 dark:text-white">
+                            {v.name}
+                          </td>
+                          <td className="py-2 px-2 font-mono">{v.thT10}</td>
+                          <td className="py-2 px-2 font-mono">{v.thT11}</td>
+                          <td className="py-2 px-2 font-mono font-bold text-[#004B87] dark:text-blue-400">
+                            {v.khT12}
+                          </td>
+                          <td className="py-1.5 px-2 font-mono">
+                            {isEditing ? (
+                              <input
+                                type="number"
+                                value={v.thT12}
+                                onChange={(e) => handleVehicleActualChange(v.id, e.target.value)}
+                                className="w-16 text-center px-1 py-0.5 rounded bg-emerald-50/60 dark:bg-[#2A2A2A] border border-emerald-300 dark:border-gray-600 font-bold"
+                              />
+                            ) : (
+                              <strong className="text-emerald-700 dark:text-emerald-400">{v.thT12}</strong>
+                            )}
+                          </td>
+                          <td className="py-2 px-2 font-semibold">{calcPct(v.thT12, v.khT12)}%</td>
+                          <td className="py-2 px-2 font-mono">{v.revenuePlan}</td>
+                          <td className="py-2 px-2 font-mono">{v.commissionNetPlan}</td>
+                          <td className="py-2 px-2 font-mono">{v.operatingCostPlan}</td>
+                          <td className={`py-2 px-2 font-mono font-bold ${v.profitPlan < 0 ? 'text-rose-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                            {v.profitPlan}
+                          </td>
+                          <td className="py-2 px-2 font-mono">{v.breakEven} xe</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
-          {/* Service Tables */}
           {(segmentFilter === 'ALL' || segmentFilter === 'DVPT') && (
-            <div className="space-y-4">
-              {report.services.map((srv) => {
-                const total = sumServicePlan(srv);
-                const totalPct = total.ct > 0 ? ((total.th / total.ct) * 100).toFixed(1) : '0';
-                return (
-                  <div
-                    key={srv.id}
-                    className="bg-white dark:bg-[#202020] rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-hidden shadow-2xs"
-                  >
-                    <div className="px-4 py-2.5 bg-[#FFFCD5]/70 dark:bg-[#2A2818] border-b border-[#E9E9E7] dark:border-[#333] flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#111827] dark:text-white">{srv.name}</span>
-                      <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-400">
-                        Tổng TH: {total.th}/{total.ct} tỷ ({totalPct}%)
-                      </span>
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-xs text-center border-collapse">
-                        <thead>
-                          <tr className="bg-[#F7F6F3] dark:bg-[#252525] border-b border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
-                            <th className="py-2 px-3 text-left">Showroom / Điểm xưởng</th>
-                            <th className="py-2 px-2">TH tháng 10</th>
-                            <th className="py-2 px-2">CT</th>
-                            <th className="py-2 px-2 text-[#004B87] dark:text-blue-400">TH</th>
-                            <th className="py-2 px-2">% TH</th>
-                            <th className="py-2 px-2">DT tồn chưa XHĐ</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                          {SHOWROOMS.map((sr) => {
-                            const m = srv.byShowroom[sr.id];
-                            const pct = m.ct > 0 ? ((m.th / m.ct) * 100).toFixed(1) : '0';
-                            return (
-                              <tr key={sr.id} className="hover:bg-gray-50/60 dark:hover:bg-[#262626]">
-                                <td className="py-2 px-3 text-left font-medium text-gray-700 dark:text-gray-200">
-                                  {sr.shortName} • {sr.workshopName}
-                                </td>
-                                {(['thPrevMonth', 'ct', 'th'] as const).map((field) => (
-                                  <td key={field} className="py-1.5 px-2">
-                                    {isEditing ? (
-                                      <input
-                                        type="number"
-                                        step="0.01"
-                                        value={m[field]}
-                                        onChange={(e) =>
-                                          handleServiceCellChange(srv.id, sr.id, field, e.target.value)
-                                        }
-                                        className="w-16 text-center px-1 py-0.5 rounded bg-blue-50/50 dark:bg-[#2A2A2A] border border-blue-200 dark:border-gray-600"
-                                      />
-                                    ) : (
-                                      <span className={field === 'th' ? 'font-bold text-[#004B87] dark:text-blue-400' : ''}>
-                                        {m[field] || ''}
-                                      </span>
-                                    )}
-                                  </td>
-                                ))}
-                                <td className="py-2 px-2 font-semibold">{m.ct > 0 ? `${pct}%` : ''}</td>
-                                <td className="py-1.5 px-2">
-                                  {isEditing ? (
-                                    <input
-                                      type="number"
-                                      step="0.01"
-                                      value={m.dtTon}
-                                      onChange={(e) =>
-                                        handleServiceCellChange(srv.id, sr.id, 'dtTon', e.target.value)
-                                      }
-                                      className="w-16 text-center px-1 py-0.5 rounded bg-blue-50/50 dark:bg-[#2A2A2A] border border-blue-200 dark:border-gray-600"
-                                    />
-                                  ) : (
-                                    <span>{m.dtTon || ''}</span>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                          <tr className="bg-[#E1FFFF]/50 dark:bg-blue-950/30 font-bold text-gray-900 dark:text-white">
-                            <td className="py-2 px-3 text-left">Công ty THACO AUTO NGHỆ AN</td>
-                            <td className="py-2 px-2">{total.thPrevMonth}</td>
-                            <td className="py-2 px-2">{total.ct}</td>
-                            <td className="py-2 px-2 text-[#004B87] dark:text-blue-400">{total.th.toFixed(2)}</td>
-                            <td className="py-2 px-2">{totalPct}%</td>
-                            <td className="py-2 px-2">{total.dtTon.toFixed(2)}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="bg-white dark:bg-[#202020] rounded-xl border border-[#E9E9E7] dark:border-[#2F2F2F] overflow-hidden shadow-2xs">
+              <div className="px-4 py-2.5 bg-[#FFFCD5]/70 dark:bg-[#2A2818] border-b border-[#E9E9E7] dark:border-[#333]">
+                <span className="text-xs font-bold text-[#111827] dark:text-white">
+                  KẾ HOẠCH DỊCH VỤ PHỤ TÙNG THÁNG 12/2026 (Đvt: tỷ đồng)
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-center border-collapse">
+                  <thead>
+                    <tr className="bg-[#F7F6F3] dark:bg-[#252525] border-b border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                      <th className="py-2.5 px-3 text-left">Mảng dịch vụ</th>
+                      <th className="py-2.5 px-2">TH T10</th>
+                      <th className="py-2.5 px-2">TH T11</th>
+                      <th className="py-2.5 px-2 text-purple-700 dark:text-purple-400">KH T12</th>
+                      <th className="py-2.5 px-2 text-emerald-700 dark:text-emerald-400">TH T12 (Tuần)</th>
+                      <th className="py-2.5 px-2">% KH</th>
+                      <th className="py-2.5 px-2">DTHH KH</th>
+                      <th className="py-2.5 px-2">CPHĐ KH</th>
+                      <th className="py-2.5 px-2">LNTT KH</th>
+                      <th className="py-2.5 px-2">DT Hòa vốn</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {report.services.map((s) => (
+                      <tr key={s.id} className="hover:bg-gray-50/70 dark:hover:bg-[#262626]">
+                        <td className="py-2.5 px-3 text-left font-bold text-gray-900 dark:text-white">{s.name}</td>
+                        <td className="py-2.5 px-2 font-mono">{s.thT10}</td>
+                        <td className="py-2.5 px-2 font-mono">{s.thT11}</td>
+                        <td className="py-2.5 px-2 font-mono font-bold text-purple-700 dark:text-purple-400">{s.khT12}</td>
+                        <td className="py-1.5 px-2 font-mono">
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={s.thT12}
+                              onChange={(e) => handleServiceActualChange(s.id, e.target.value)}
+                              className="w-16 text-center px-1 py-0.5 rounded bg-emerald-50/60 dark:bg-[#2A2A2A] border border-emerald-300 dark:border-gray-600 font-bold"
+                            />
+                          ) : (
+                            <strong className="text-emerald-700 dark:text-emerald-400">{s.thT12.toFixed(2)}</strong>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2 font-semibold">{calcPct(s.thT12, s.khT12)}%</td>
+                        <td className="py-2.5 px-2 font-mono">{s.commissionPlan}</td>
+                        <td className="py-2.5 px-2 font-mono">{s.operatingCostPlan}</td>
+                        <td className="py-2.5 px-2 font-mono font-bold text-emerald-700 dark:text-emerald-400">{s.profitPlan}</td>
+                        <td className="py-2.5 px-2 font-mono">{s.breakEven} tỷ</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

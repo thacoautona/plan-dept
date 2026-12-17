@@ -1,261 +1,231 @@
-export type ShowroomId = 'san_bay' | 'le_loi' | 'hung_nguyen' | 'dien_chau';
-
-export interface ShowroomLabel {
-  id: ShowroomId;
-  name: string;
-  shortName: string;
-  workshopName: string;
-}
-
-export const SHOWROOMS: ShowroomLabel[] = [
-  { id: 'san_bay', name: 'Showroom Sân Bay', shortName: 'SR Sân Bay', workshopName: 'Xưởng Sân Bay' },
-  { id: 'le_loi', name: 'Showroom Lê Lợi', shortName: 'SR Lê Lợi', workshopName: 'Xưởng Lê Lợi' },
-  { id: 'hung_nguyen', name: 'Showroom Hưng Nguyên', shortName: 'SR Hưng Nguyên', workshopName: 'Xưởng Hưng Nguyên' },
-  { id: 'dien_chau', name: 'Showroom Diễn Châu', shortName: 'SR Diễn Châu', workshopName: 'Xưởng Diễn Châu' }
-];
-
-export interface VehicleRowMetrics {
-  thPrevMonth: number; // TH tháng 10
-  khd: number; // KHĐ
-  xhdCt: number; // XHĐ - CT
-  xhdTh: number; // XHĐ - TH
-  hdTon: number; // HĐ tồn chưa XHĐ
-}
-
-export interface VehicleBrandPlan {
+export interface DecVehicleItem {
   id: string;
   name: string;
-  segment: 'PC' | 'CV'; // PC: Xe Du lịch, CV: Xe Tải & Bus
-  byShowroom: Record<ShowroomId, VehicleRowMetrics>;
+  segment: 'DL' | 'TB'; // DL: Xe Du lịch, TB: Xe Tải Bus
+  thT10: number;
+  thT11: number;
+  khT12: number;
+  thT12: number; // Thực hiện lũy kế tuần T12 (Admin nhập)
+  revenuePlan: number; // Doanh thu thuần KH T12 (tỷ đ)
+  commissionNetPlan: number; // DTHH còn lại KH T12 (tỷ đ)
+  operatingCostPlan: number; // Chi phí hoạt động KH T12 (tỷ đ)
+  profitPlan: number; // LNTT KH T12 (tỷ đ)
+  breakEven: number; // Doanh số hòa vốn T12 (xe)
 }
 
-export interface ServiceRowMetrics {
-  thPrevMonth: number; // TH tháng 10 (tỷ đ)
-  ct: number; // CT (tỷ đ)
-  th: number; // TH (tỷ đ)
-  dtTon: number; // DT tồn chưa XHĐ (tỷ đ)
-}
-
-export interface ServiceRevenuePlan {
+export interface DecServiceItem {
   id: string;
   name: string;
-  byShowroom: Record<ShowroomId, ServiceRowMetrics>;
+  thT10: number; // tỷ đ
+  thT11: number; // tỷ đ
+  khT12: number; // tỷ đ
+  thT12: number; // Thực hiện T12 (Admin nhập, tỷ đ)
+  commissionPlan: number; // Doanh thu HH (tỷ đ)
+  operatingCostPlan: number; // Chi phí hoạt động (tỷ đ)
+  profitPlan: number; // LNTT (tỷ đ)
+  breakEven: number; // Doanh thu hòa vốn (tỷ đ)
+  breakdown: { label: string; khT12: number }[];
 }
 
-export interface WeeklyReportData {
+export interface DecHrRow {
+  group: string;
+  current: number;
+  recruitT12: number;
+  projectedEndDec: number;
+}
+
+export interface DecPlanData {
   reportTitle: string;
   updatedAt: string;
-  vehicles: VehicleBrandPlan[];
-  services: ServiceRevenuePlan[];
+  vehicles: DecVehicleItem[];
+  services: DecServiceItem[];
+  companySummary: {
+    totalSalesPlan: number; // 385 xe (bao gồm QSD)
+    totalSalesT10: number;
+    totalSalesT11: number;
+    totalRevenuePlan: number; // 247 tỷ
+    totalRevenueT10: number;
+    totalRevenueT11: number;
+    totalProfitPlan: number; // 12.8 tỷ
+    totalProfitT10: number;
+    totalProfitT11: number;
+  };
+  hrPlan: DecHrRow[];
 }
 
-const emptyVeh = (): VehicleRowMetrics => ({ thPrevMonth: 0, khd: 0, xhdCt: 0, xhdTh: 0, hdTon: 0 });
-const emptySrv = (): ServiceRowMetrics => ({ thPrevMonth: 0, ct: 0, th: 0, dtTon: 0 });
-
-export const INITIAL_WEEKLY_REPORT: WeeklyReportData = {
-  reportTitle: 'Lũy kế thực hiện đến ngày 29/11/2026',
-  updatedAt: '29/11/2026',
+export const INITIAL_DEC_PLAN: DecPlanData = {
+  reportTitle: 'Kế hoạch Kinh doanh & Quản trị Tháng 12/2026',
+  updatedAt: '09/12/2026',
   vehicles: [
-    // === XE DU LỊCH ===
     {
       id: 'kia',
       name: 'KIA',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: { thPrevMonth: 59, khd: 71, xhdCt: 61, xhdTh: 25, hdTon: 46 },
-        le_loi: { thPrevMonth: 50, khd: 49, xhdCt: 52, xhdTh: 15, hdTon: 34 },
-        hung_nguyen: { thPrevMonth: 21, khd: 22, xhdCt: 20, xhdTh: 11, hdTon: 11 },
-        dien_chau: { thPrevMonth: 36, khd: 32, xhdCt: 37, xhdTh: 19, hdTon: 13 }
-      }
+      segment: 'DL',
+      thT10: 166,
+      thT11: 170,
+      khT12: 175,
+      thT12: 0,
+      revenuePlan: 107.2,
+      commissionNetPlan: 3.2,
+      operatingCostPlan: 2.0,
+      profitPlan: 1.3,
+      breakEven: 92
     },
     {
       id: 'mazda',
       name: 'MAZDA',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: { thPrevMonth: 44, khd: 46, xhdCt: 50, xhdTh: 18, hdTon: 28 },
-        le_loi: { thPrevMonth: 46, khd: 37, xhdCt: 45, xhdTh: 20, hdTon: 17 },
-        hung_nguyen: { thPrevMonth: 11, khd: 16, xhdCt: 13, xhdTh: 12, hdTon: 4 },
-        dien_chau: { thPrevMonth: 27, khd: 23, xhdCt: 30, xhdTh: 19, hdTon: 4 }
-      }
+      segment: 'DL',
+      thT10: 128,
+      thT11: 128,
+      khT12: 140,
+      thT12: 0,
+      revenuePlan: 91.5,
+      commissionNetPlan: 2.5,
+      operatingCostPlan: 2.0,
+      profitPlan: 0.5,
+      breakEven: 104
     },
     {
       id: 'peugeot',
       name: 'PEUGEOT',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: { thPrevMonth: 1, khd: 4, xhdCt: 4, xhdTh: 1, hdTon: 2 },
-        le_loi: emptyVeh(),
-        hung_nguyen: emptyVeh(),
-        dien_chau: emptyVeh()
-      }
-    },
-    {
-      id: 'ram_jeep',
-      name: 'RAM, JEEP',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: emptyVeh(),
-        le_loi: emptyVeh(),
-        hung_nguyen: emptyVeh(),
-        dien_chau: emptyVeh()
-      }
+      segment: 'DL',
+      thT10: 1,
+      thT11: 2,
+      khT12: 2,
+      thT12: 0,
+      revenuePlan: 1.8,
+      commissionNetPlan: 0.0,
+      operatingCostPlan: 0.4,
+      profitPlan: -0.3,
+      breakEven: 18
     },
     {
       id: 'bmw',
       name: 'BMW',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: { thPrevMonth: 5, khd: 5, xhdCt: 6, xhdTh: 5, hdTon: 1 },
-        le_loi: emptyVeh(),
-        hung_nguyen: emptyVeh(),
-        dien_chau: emptyVeh()
-      }
+      segment: 'DL',
+      thT10: 5,
+      thT11: 5,
+      khT12: 5,
+      thT12: 0,
+      revenuePlan: 10.2,
+      commissionNetPlan: 0.5,
+      operatingCostPlan: 0.4,
+      profitPlan: 0.1,
+      breakEven: 5
     },
     {
-      id: 'mini',
-      name: 'MINI',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: { thPrevMonth: 0, khd: 0, xhdCt: 1, xhdTh: 0, hdTon: 0 },
-        le_loi: emptyVeh(),
-        hung_nguyen: emptyVeh(),
-        dien_chau: emptyVeh()
-      }
-    },
-    {
-      id: 'qsd',
-      name: 'XE DL ĐÃ QSD',
-      segment: 'PC',
-      byShowroom: {
-        san_bay: { thPrevMonth: 0, khd: 0, xhdCt: 3, xhdTh: 0, hdTon: 0 },
-        le_loi: { thPrevMonth: 2, khd: 0, xhdCt: 1, xhdTh: 0, hdTon: 0 },
-        hung_nguyen: { thPrevMonth: 0, khd: 0, xhdCt: 1, xhdTh: 0, hdTon: 0 },
-        dien_chau: { thPrevMonth: 0, khd: 0, xhdCt: 1, xhdTh: 0, hdTon: 0 }
-      }
-    },
-
-    // === XE TẢI BUS ===
-    {
-      id: 'tai_nhe',
-      name: 'Tải nhẹ',
-      segment: 'CV',
-      byShowroom: {
-        san_bay: emptyVeh(),
-        le_loi: { thPrevMonth: 8, khd: 4, xhdCt: 11, xhdTh: 2, hdTon: 2 },
-        hung_nguyen: { thPrevMonth: 14, khd: 13, xhdCt: 16, xhdTh: 7, hdTon: 6 },
-        dien_chau: { thPrevMonth: 9, khd: 14, xhdCt: 9, xhdTh: 10, hdTon: 4 }
-      }
-    },
-    {
-      id: 'tai_trung',
-      name: 'Tải trung, Ben trung',
-      segment: 'CV',
-      byShowroom: {
-        san_bay: emptyVeh(),
-        le_loi: { thPrevMonth: 4, khd: 3, xhdCt: 5, xhdTh: 1, hdTon: 2 },
-        hung_nguyen: { thPrevMonth: 11, khd: 8, xhdCt: 12, xhdTh: 3, hdTon: 5 },
-        dien_chau: { thPrevMonth: 5, khd: 3, xhdCt: 5, xhdTh: 2, hdTon: 1 }
-      }
-    },
-    {
-      id: 'dau_keo',
-      name: 'Đầu kéo, SMRM, Tải nặng',
-      segment: 'CV',
-      byShowroom: {
-        san_bay: emptyVeh(),
-        le_loi: { thPrevMonth: 0, khd: 1, xhdCt: 0, xhdTh: 1, hdTon: 0 },
-        hung_nguyen: { thPrevMonth: 3, khd: 1, xhdCt: 3, xhdTh: 0, hdTon: 1 },
-        dien_chau: emptyVeh()
-      }
+      id: 'tai',
+      name: 'Xe Tải',
+      segment: 'TB',
+      thT10: 54,
+      thT11: 47,
+      khT12: 51,
+      thT12: 0,
+      revenuePlan: 18.0,
+      commissionNetPlan: 0.9,
+      operatingCostPlan: 0.8,
+      profitPlan: 0.0,
+      breakEven: 44
     },
     {
       id: 'bus',
-      name: 'Bus & Mini Bus',
-      segment: 'CV',
-      byShowroom: {
-        san_bay: emptyVeh(),
-        le_loi: emptyVeh(),
-        hung_nguyen: { thPrevMonth: 0, khd: 5, xhdCt: 2, xhdTh: 0, hdTon: 5 },
-        dien_chau: emptyVeh()
-      }
+      name: 'Xe Bus',
+      segment: 'TB',
+      thT10: 0,
+      thT11: 5,
+      khT12: 1,
+      thT12: 0,
+      revenuePlan: 3.4,
+      commissionNetPlan: 0.1,
+      operatingCostPlan: 0.1,
+      profitPlan: 0.0,
+      breakEven: 14
     }
   ],
   services: [
     {
       id: 'dvpt_dl',
-      name: 'DT DVPT xe DL (tỷ đ)',
-      byShowroom: {
-        san_bay: { thPrevMonth: 4.8, ct: 5.2, th: 3.87, dtTon: 0.55 },
-        le_loi: { thPrevMonth: 4.7, ct: 5.1, th: 3.19, dtTon: 0.9 },
-        dien_chau: { thPrevMonth: 2.2, ct: 2.4, th: 1.68, dtTon: 0.2 },
-        hung_nguyen: { thPrevMonth: 0.5, ct: 0.6, th: 0.42, dtTon: 0.08 }
-      }
+      name: 'DVPT Xe Du lịch',
+      thT10: 12.2,
+      thT11: 11.4,
+      khT12: 12.8,
+      thT12: 0,
+      commissionPlan: 4.8,
+      operatingCostPlan: 3.3,
+      profitPlan: 1.5,
+      breakEven: 8.4,
+      breakdown: [
+        { label: 'Nhóm Kia, Mazda', khT12: 10.9 },
+        { label: 'Nhóm Stellantis', khT12: 1.2 },
+        { label: 'Nhóm TH BMW', khT12: 0.7 }
+      ]
     },
     {
       id: 'dvpt_tb',
-      name: 'DT DVPT xe T,B (tỷ đ)',
-      byShowroom: {
-        san_bay: emptySrv(),
-        le_loi: { thPrevMonth: 0.1, ct: 0.1, th: 0.097, dtTon: 0.008 },
-        dien_chau: { thPrevMonth: 0.1, ct: 0.1, th: 0.062, dtTon: 0.018 },
-        hung_nguyen: { thPrevMonth: 2.0, ct: 2.2, th: 1.088, dtTon: 0.558 }
-      }
+      name: 'DVPT Xe Tải Bus',
+      thT10: 2.2,
+      thT11: 1.9,
+      khT12: 2.2,
+      thT12: 0,
+      commissionPlan: 0.9,
+      operatingCostPlan: 0.7,
+      profitPlan: 0.2,
+      breakEven: 1.8,
+      breakdown: [
+        { label: 'Xe Tải', khT12: 0.9 },
+        { label: 'Xe Bus', khT12: 0.9 },
+        { label: 'Bán lẻ PT-VT', khT12: 0.4 }
+      ]
     }
+  ],
+  companySummary: {
+    totalSalesPlan: 385,
+    totalSalesT10: 354,
+    totalSalesT11: 366,
+    totalRevenuePlan: 247,
+    totalRevenueT10: 205,
+    totalRevenueT11: 239,
+    totalProfitPlan: 12.8,
+    totalProfitT10: 12.1,
+    totalProfitT11: 11.9
+  },
+  hrPlan: [
+    { group: '1. Văn phòng Công ty', current: 41, recruitT12: 0, projectedEndDec: 41 },
+    { group: '2.1. Bán hàng xe (Showroom)', current: 91, recruitT12: 0, projectedEndDec: 91 },
+    { group: '2.2. Dịch vụ Phụ tùng (Showroom)', current: 128, recruitT12: 2, projectedEndDec: 130 },
+    { group: '2.3. Hỗ trợ bán hàng (Showroom)', current: 35, recruitT12: 1, projectedEndDec: 36 }
   ]
 };
 
-export function sumVehicleBrand(brand: VehicleBrandPlan): VehicleRowMetrics {
-  return SHOWROOMS.reduce(
-    (acc, sr) => {
-      const m = brand.byShowroom[sr.id];
-      return {
-        thPrevMonth: acc.thPrevMonth + m.thPrevMonth,
-        khd: acc.khd + m.khd,
-        xhdCt: acc.xhdCt + m.xhdCt,
-        xhdTh: acc.xhdTh + m.xhdTh,
-        hdTon: acc.hdTon + m.hdTon
-      };
-    },
-    emptyVeh()
+export function sumDecVehicles(vehicles: DecVehicleItem[], segment?: 'DL' | 'TB') {
+  const list = segment ? vehicles.filter((v) => v.segment === segment) : vehicles;
+  return list.reduce(
+    (acc, v) => ({
+      thT10: acc.thT10 + v.thT10,
+      thT11: acc.thT11 + v.thT11,
+      khT12: acc.khT12 + v.khT12,
+      thT12: acc.thT12 + v.thT12,
+      revenuePlan: Number((acc.revenuePlan + v.revenuePlan).toFixed(1)),
+      commissionNetPlan: Number((acc.commissionNetPlan + v.commissionNetPlan).toFixed(1)),
+      operatingCostPlan: Number((acc.operatingCostPlan + v.operatingCostPlan).toFixed(1)),
+      profitPlan: Number((acc.profitPlan + v.profitPlan).toFixed(1)),
+      breakEven: acc.breakEven + v.breakEven
+    }),
+    {
+      thT10: 0,
+      thT11: 0,
+      khT12: 0,
+      thT12: 0,
+      revenuePlan: 0,
+      commissionNetPlan: 0,
+      operatingCostPlan: 0,
+      profitPlan: 0,
+      breakEven: 0
+    }
   );
 }
 
-export function sumVehicleSegment(
-  vehicles: VehicleBrandPlan[],
-  segment: 'PC' | 'CV',
-  showroomId?: ShowroomId
-): VehicleRowMetrics {
-  return vehicles
-    .filter((v) => v.segment === segment)
-    .reduce((acc, v) => {
-      const m = showroomId ? v.byShowroom[showroomId] : sumVehicleBrand(v);
-      return {
-        thPrevMonth: acc.thPrevMonth + m.thPrevMonth,
-        khd: acc.khd + m.khd,
-        xhdCt: acc.xhdCt + m.xhdCt,
-        xhdTh: acc.xhdTh + m.xhdTh,
-        hdTon: acc.hdTon + m.hdTon
-      };
-    }, emptyVeh());
-}
-
-export function sumServicePlan(srv: ServiceRevenuePlan): ServiceRowMetrics {
-  return SHOWROOMS.reduce(
-    (acc, sr) => {
-      const m = srv.byShowroom[sr.id];
-      return {
-        thPrevMonth: Number((acc.thPrevMonth + m.thPrevMonth).toFixed(2)),
-        ct: Number((acc.ct + m.ct).toFixed(2)),
-        th: Number((acc.th + m.th).toFixed(2)),
-        dtTon: Number((acc.dtTon + m.dtTon).toFixed(2))
-      };
-    },
-    emptySrv()
-  );
-}
-
-export function calcPct(th: number, ct: number): number {
-  if (!ct || ct <= 0) return 0;
-  return Math.round((th / ct) * 100);
+export function calcPct(actual: number, target: number): number {
+  if (!target || target <= 0) return 0;
+  return Math.round((actual / target) * 100);
 }
