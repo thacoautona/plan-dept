@@ -70,7 +70,7 @@ export const OVERALL_KPIS_2027 = [
   { label: 'Tổng doanh thu 2027', value: '3.045,0 tỷ', delta: '↑ 14,4% vs 2026 (2.661 tỷ)' },
   { label: 'Tổng Lợi nhuận 2027', value: '33,8 tỷ', delta: '↑ 20,7% vs 2026 (28,0 tỷ)' },
   { label: 'Tổng Doanh số xe 2027', value: '4.611 xe', delta: 'DL: 3.550 • Tải Bus: 956 • QSD: 100' },
-  { label: 'Doanh thu DVPT 2027', value: '187,4 tỷ', delta: 'DL: 160,0 tỷ • Tải Bus: 27,4 tỷ' },
+  { label: 'Doanh thu DVPT 2027', value: '189,5 tỷ', delta: 'DL: 160,0 tỷ • Tải Bus: 29,5 tỷ' },
   { label: 'Kế hoạch Quý I/2027', value: '985 xe', delta: 'DT: 640 tỷ • LN: 6,3 tỷ' },
   { label: 'Định biên Nhân sự 2027', value: '306 – 312 NS', delta: 'Q1: 306 NS • Cuối năm: 312 NS' }
 ];
@@ -84,7 +84,7 @@ export const COMPARISON_TABLE_2027: ComparisonMetric2027[] = [
   { name: 'Xe Tải (xe)', y2026: '643', t1_2027: '52', q1_2027: '166', kh2027: '856', growth: '33,1%' },
   { name: 'Xe Bus (xe)', y2026: '89', t1_2027: '10', q1_2027: '25', kh2027: '100', growth: '12,4%' },
   { name: 'DT DVPT Du lịch (tỷ)', y2026: '141,1', t1_2027: '13,0', q1_2027: '35,3', kh2027: '160,0', growth: '13,4%' },
-  { name: 'DT DVPT Tải, Bus (tỷ)', y2026: '23,8', t1_2027: '1,9', q1_2027: '5,0', kh2027: '27,4', growth: '15,1%' },
+  { name: 'DT DVPT Tải, Bus (tỷ)', y2026: '24,5', t1_2027: '2,1', q1_2027: '5,6', kh2027: '29,5', growth: '20,4%' },
   { name: 'Tổng Doanh số (xe)', y2026: '3.983', t1_2027: '418', q1_2027: '985', kh2027: '4.611', growth: '15,8%' },
   { name: 'Tổng Doanh thu (tỷ)', y2026: '2.661', t1_2027: '277', q1_2027: '640', kh2027: '3.045', growth: '14,4%' },
   { name: 'Tổng Lợi nhuận (tỷ)', y2026: '28,0', t1_2027: '3,2', q1_2027: '6,3', kh2027: '33,8', growth: '20,7%' }
@@ -99,7 +99,7 @@ export const QUARTER1_BRAND_METRICS: Quarter1BrandMetric[] = [
   { name: 'Xe Tải', unit: 'xe', t1_2027: '52', q1_2027: '166', y2027: '856', revQ1: '53,4 tỷ', rev2027: '296,2 tỷ', profitQ1: '0,3 tỷ', profit2027: '1,4 tỷ', breakEvenQ1: '134 xe', breakEven2027: '699 xe' },
   { name: 'Xe Bus', unit: 'xe', t1_2027: '10', q1_2027: '25', y2027: '100', revQ1: '80,7 tỷ', rev2027: '338,4 tỷ', profitQ1: '0,4 tỷ', profit2027: '1,7 tỷ', breakEvenQ1: '19 xe', breakEven2027: '76 xe' },
   { name: 'DVPT Xe Du lịch', unit: 'tỷ', t1_2027: '13,0 tỷ', q1_2027: '35,3 tỷ', y2027: '160,0 tỷ', revQ1: '35,3 tỷ', rev2027: '160,0 tỷ', profitQ1: '4,2 tỷ', profit2027: '20,6 tỷ', breakEvenQ1: '22,8 tỷ', breakEven2027: '96,4 tỷ' },
-  { name: 'DVPT Xe Tải, Bus', unit: 'tỷ', t1_2027: '1,9 tỷ', q1_2027: '5,0 tỷ', y2027: '27,4 tỷ', revQ1: '5,0 tỷ', rev2027: '27,4 tỷ', profitQ1: '0,2 tỷ', profit2027: '1,8 tỷ', breakEvenQ1: '5,0 tỷ', breakEven2027: '22,9 tỷ' }
+  { name: 'DVPT Xe Tải, Bus', unit: 'tỷ', t1_2027: '2,1 tỷ', q1_2027: '5,6 tỷ', y2027: '29,5 tỷ', revQ1: '5,6 tỷ', rev2027: '29,5 tỷ', profitQ1: '0,2 tỷ', profit2027: '1,8 tỷ', breakEvenQ1: '5,0 tỷ', breakEven2027: '22,9 tỷ' }
 ];
 
 export const HR_PLAN_2027: HrPlanRow2027[] = [
@@ -218,7 +218,7 @@ export const AREAS_2027: BusinessArea2027[] = [
       { topic: 'Dịch vụ lưu động', direction: 'Phát triển phương thức phục vụ phù hợp với khách hàng vận tải.' }
     ],
     kpis: [
-      'Doanh thu 2027: 27,4 tỷ (Q1: 5,0 tỷ)',
+      'Doanh thu 2027: 29,5 tỷ (Q1: 5,6 tỷ)',
       'Xe Tải: 10,7 tỷ • Xe Bus: 11,5 tỷ • Bán lẻ: 5,2 tỷ',
       'LNTT: 1,8 tỷ (Q1: 0,2 tỷ) • Hòa vốn: 22,9 tỷ'
     ],
