@@ -69,7 +69,7 @@ export interface HrPlanRow2027 {
 export const OVERALL_KPIS_2027 = [
   { label: 'Tổng doanh thu 2027', value: '3.045,0 tỷ', delta: '↑ 14,4% vs 2026 (2.661 tỷ)' },
   { label: 'Tổng Lợi nhuận 2027', value: '33,8 tỷ', delta: '↑ 20,7% vs 2026 (28,0 tỷ)' },
-  { label: 'Tổng Doanh số xe 2027', value: '4.611 xe', delta: 'DL: 3.550 • Tải Bus: 956 • QSD: 61' },
+  { label: 'Tổng Doanh số xe 2027', value: '4.611 xe', delta: 'DL: 3.550 • Tải Bus: 956 • QSD: 100' },
   { label: 'Doanh thu DVPT 2027', value: '187,4 tỷ', delta: 'DL: 160,0 tỷ • Tải Bus: 27,4 tỷ' },
   { label: 'Kế hoạch Quý I/2027', value: '985 xe', delta: 'DT: 640 tỷ • LN: 6,3 tỷ' },
   { label: 'Định biên Nhân sự 2027', value: '306 – 312 NS', delta: 'Q1: 306 NS • Cuối năm: 312 NS' }
@@ -80,6 +80,7 @@ export const COMPARISON_TABLE_2027: ComparisonMetric2027[] = [
   { name: 'Mazda (xe)', y2026: '1.413', t1_2027: '152', q1_2027: '342', kh2027: '1.579', growth: '11,7%' },
   { name: 'Peugeot (xe)', y2026: '53', t1_2027: '5', q1_2027: '11', kh2027: '65', growth: '22,6%' },
   { name: 'BMW (xe)', y2026: '51', t1_2027: '6', q1_2027: '14', kh2027: '70', growth: '37,3%' },
+  { name: 'Xe DL đã QSD (xe)', y2026: '34', t1_2027: '6', q1_2027: '16', kh2027: '100', growth: '194,1%' },
   { name: 'Xe Tải (xe)', y2026: '643', t1_2027: '52', q1_2027: '166', kh2027: '856', growth: '33,1%' },
   { name: 'Xe Bus (xe)', y2026: '89', t1_2027: '10', q1_2027: '25', kh2027: '100', growth: '12,4%' },
   { name: 'DT DVPT Du lịch (tỷ)', y2026: '141,1', t1_2027: '13,0', q1_2027: '35,3', kh2027: '160,0', growth: '13,4%' },
@@ -94,6 +95,7 @@ export const QUARTER1_BRAND_METRICS: Quarter1BrandMetric[] = [
   { name: 'Mazda', unit: 'xe', t1_2027: '152', q1_2027: '342', y2027: '1.579', revQ1: '208,8 tỷ', rev2027: '999,8 tỷ', profitQ1: '1,1 tỷ', profit2027: '6,6 tỷ', breakEvenQ1: '271 xe', breakEven2027: '1.146 xe' },
   { name: 'Peugeot', unit: 'xe', t1_2027: '5', q1_2027: '11', y2027: '65', revQ1: '10,3 tỷ', rev2027: '57,6 tỷ', profitQ1: '-0,6 tỷ', profit2027: '-1,9 tỷ', breakEvenQ1: '45 xe', breakEven2027: '180 xe' },
   { name: 'BMW', unit: 'xe', t1_2027: '6', q1_2027: '14', y2027: '70', revQ1: '33,1 tỷ', rev2027: '158,0 tỷ', profitQ1: '0,5 tỷ', profit2027: '2,0 tỷ', breakEvenQ1: '15 xe', breakEven2027: '60 xe' },
+  { name: 'Xe DL đã QSD', unit: 'xe', t1_2027: '6', q1_2027: '16', y2027: '100', revQ1: '—', rev2027: '—', profitQ1: '—', profit2027: '—', breakEvenQ1: '—', breakEven2027: '—' },
   { name: 'Xe Tải', unit: 'xe', t1_2027: '52', q1_2027: '166', y2027: '856', revQ1: '53,4 tỷ', rev2027: '296,2 tỷ', profitQ1: '0,3 tỷ', profit2027: '1,4 tỷ', breakEvenQ1: '134 xe', breakEven2027: '699 xe' },
   { name: 'Xe Bus', unit: 'xe', t1_2027: '10', q1_2027: '25', y2027: '100', revQ1: '80,7 tỷ', rev2027: '338,4 tỷ', profitQ1: '0,4 tỷ', profit2027: '1,7 tỷ', breakEvenQ1: '19 xe', breakEven2027: '76 xe' },
   { name: 'DVPT Xe Du lịch', unit: 'tỷ', t1_2027: '13,0 tỷ', q1_2027: '35,3 tỷ', y2027: '160,0 tỷ', revQ1: '35,3 tỷ', rev2027: '160,0 tỷ', profitQ1: '4,2 tỷ', profit2027: '20,6 tỷ', breakEvenQ1: '22,8 tỷ', breakEven2027: '96,4 tỷ' },
@@ -154,13 +156,13 @@ export const AREAS_2027: BusinessArea2027[] = [
       { topic: 'Kia, Mazda', direction: 'Giữ vững các phân khúc chủ lực; gia tăng nhóm xe cao cấp Kia, Mazda từ 9% lên trên 10%.' },
       { topic: 'Peugeot', direction: 'Xử lý dứt điểm 10 xe tồn hồ sơ (lỗ 1,7 tỷ) và 1 xe hủy (lỗ 130 triệu); đẩy mạnh 3008, 5008 All new và 408 cá nhân hóa.' },
       { topic: 'BMW, MINI', direction: 'Giữ doanh số lớn X1, X3; triển khai Pre-Sale các mẫu xe CBU để gia tăng hiệu quả kinh doanh.' },
-      { topic: 'Xe đã QSD', direction: 'Phát triển hoạt động thu mua, đổi xe, bán xe đã qua sử dụng gắn với bán xe mới (KH 61 xe).' },
+      { topic: 'Xe đã QSD', direction: 'Phát triển hoạt động thu mua, đổi xe, bán xe đã qua sử dụng gắn với bán xe mới (KH 100 xe; Q1: 16 xe).' },
       { topic: 'Quản trị bán hàng', direction: 'Kiểm soát chặt chẽ chi phí, DTHHCL, tình trạng hủy XHĐ và tiến độ thanh toán.' }
     ],
     kpis: [
       'Tổng Xe DL mới: 3.550 xe (Q1: 770 xe)',
       'Kia: 1.836 xe • Mazda: 1.579 xe',
-      'Peugeot: 65 xe • BMW: 70 xe • QSD: 61 xe',
+      'Peugeot: 65 xe • BMW: 70 xe • QSD: 100 xe',
       'DT thuần Kia & Mazda: 2.005,6 tỷ • Cao cấp: 215,5 tỷ',
       'LNTT Kia & Mazda: 16,2 tỷ • Cao cấp: 0,1 tỷ'
     ]
